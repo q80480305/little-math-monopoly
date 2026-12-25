@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>红气球</title>
+  <defs>
+    <radialGradient id="balloon-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="balloon-red" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9875"/>
+      <stop offset="33%" stop-color="#ff4e43"/>
+      <stop offset="70%" stop-color="#e92836"/>
+      <stop offset="100%" stop-color="#b21835"/>
+    </linearGradient>
+    <radialGradient id="balloon-latex" cx="31%" cy="24%" r="80%">
+      <stop offset="0%" stop-color="#ffb085"/>
+      <stop offset="32%" stop-color="#ff674f"/>
+      <stop offset="56%" stop-color="#ff323c"/>
+      <stop offset="81%" stop-color="#e5083b"/>
+      <stop offset="100%" stop-color="#a61042"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="66" cy="118" rx="26" ry="5" fill="url(#balloon-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M65 89 C41 101 91 109 62 122" fill="none" stroke="#8d5130" stroke-width="3.8"/>
+    <path d="M62 82 L55 95 Q53 99 59 99 L73 96 Q76 95 73 91 L67 83Z" fill="url(#balloon-red)" stroke="#932437" stroke-width="3"/>
+    <path d="M64 5 C87 5 106 21 106 44 C106 64 82 90 64 90 C45 90 22 64 22 44 C22 21 41 5 64 5Z" fill="url(#balloon-latex)" stroke="#922441" stroke-width="3.8"/>
+    <path d="M31 61 C47 78 84 82 101 47 C96 68 75 88 64 88 Q47 88 31 61" fill="#ad1044" opacity=".42"/>
+    <path d="M30 41 C29 25 46 12 62 12 Q69 12 66 16 C48 23 45 28 40 43 Q34 53 30 41" fill="#ffb495"/>
+    <path d="M36 33 Q41 21 53 19 M34 42l.4 -1" stroke="#fff9ed" stroke-width="6.5" fill="none"/>
+    <path d="M84 17 Q94 24 96 35" stroke="#ff947d" stroke-width="4" fill="none"/>
+    <path d="M94 56 Q90 65 85 68" fill="none" stroke="#ff7690" stroke-width="4"/>
+    <path d="M59 89 L69 87" stroke="#8a1839" stroke-width="7"/>
+    <path d="M59 88 L68 86" stroke="#ff7666" stroke-width="3"/>
+  </g>
+</svg>

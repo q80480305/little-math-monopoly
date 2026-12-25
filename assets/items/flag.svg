@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>起点红旗</title>
+  <defs>
+    <radialGradient id="flag-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flag-leaf" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e5ff58"/>
+      <stop offset="29%" stop-color="#acdf28"/>
+      <stop offset="67%" stop-color="#51bb30"/>
+      <stop offset="100%" stop-color="#128633"/>
+    </linearGradient>
+    <linearGradient id="flag-gloss" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f69b19"/>
+      <stop offset="20%" stop-color="#ffe34d"/>
+      <stop offset="40%" stop-color="#ffffc6"/>
+      <stop offset="60%" stop-color="#ffc021"/>
+      <stop offset="80%" stop-color="#ec790f"/>
+      <stop offset="100%" stop-color="#ffb627"/>
+    </linearGradient>
+    <linearGradient id="flag-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="flag-red" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9875"/>
+      <stop offset="33%" stop-color="#ff4e43"/>
+      <stop offset="70%" stop-color="#e92836"/>
+      <stop offset="100%" stop-color="#b21835"/>
+    </linearGradient>
+    <linearGradient id="flag-bank" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bcf549"/>
+      <stop offset="50%" stop-color="#77c236"/>
+      <stop offset="100%" stop-color="#33834a"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="47" cy="118" rx="43" ry="6" fill="url(#flag-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 110C12 89 77 89 80 110C86 126 7 126 10 110Z" fill="url(#flag-bank)" stroke="#47722d" stroke-width="3.4"/>
+    <path d="M19 108L14 94Q25 96 28 105Q28 93 36 91L34 109 M57 111Q55 98 64 91L65 102L80 98L72 109" fill="url(#flag-leaf)" stroke="#47802d" stroke-width="3"/>
+    <g transform="rotate(-8 43 102)">
+      <rect x="36" y="20" width="11" height="86" rx="5" fill="url(#flag-gloss)" stroke="#884219" stroke-width="3.5"/>
+      <path d="M46 24Q63 12 87 31Q100 42 125 32Q118 48 102 54L117 80Q103 88 81 74Q63 61 46 73Z" stroke="#89212d" stroke-width="3.8" fill="url(#flag-red)"/>
+      <path d="M46 28Q66 15 89 36C77 38 80 53 81 71Q62 58 46 68Z" fill="#ff6040"/>
+      <path d="M82 70C80 56 80 42 88 36Q88 62 111 77Q96 81 82 70" fill="#ce1b35"/>
+      <path d="M52 31Q62 26 71 31 M93 41Q99 45 108 44" fill="none" stroke="#ffcf95" stroke-width="4.5"/>
+      <path d="M60 39L74 49L60 58Z" fill="#fffabe"/>
+      <circle cx="41" cy="16" r="10" fill="url(#flag-gold)" stroke="#874318" stroke-width="3.6"/>
+      <circle cx="38" cy="13" r="3.2" fill="white"/>
+    </g>
+  </g>
+</svg>

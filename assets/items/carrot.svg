@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>胡萝卜</title>
+  <defs>
+    <radialGradient id="carrot-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="carrot-leaf" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e5ff58"/>
+      <stop offset="29%" stop-color="#acdf28"/>
+      <stop offset="67%" stop-color="#51bb30"/>
+      <stop offset="100%" stop-color="#128633"/>
+    </linearGradient>
+    <radialGradient id="carrot-root" cx="18%" cy="13%" r="90%">
+      <stop offset="0%" stop-color="#fff381"/>
+      <stop offset="34%" stop-color="#ffb729"/>
+      <stop offset="60%" stop-color="#ff8716"/>
+      <stop offset="85%" stop-color="#f76a12"/>
+      <stop offset="100%" stop-color="#c44d1c"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="47" cy="117" rx="43" ry="6" fill="url(#carrot-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="#32632e" stroke-width="3.6" fill="url(#carrot-leaf)">
+      <path d="M70 48 Q53 16 65 9 Q77 2 79 29 Q90 -2 101 7 Q111 16 84 43Z"/>
+      <path d="M79 45 Q106 11 119 24 Q130 37 97 42 Q121 43 117 55 Q113 66 79 53Z"/>
+    </g>
+    <path d="M79 51 L95 16 M85 46 Q106 32 113 31 M85 48 L108 52 M73 41 L69 19" fill="none" stroke="#308c36" stroke-width="3"/>
+    <path d="M73 41 Q48 27 34 51 Q19 76 7 111 C4 121 10 124 20 120 Q66 104 90 82 C105 67 94 51 73 41Z" stroke="#9e441c" stroke-width="3.8" fill="url(#carrot-root)"/>
+    <path d="M8 116 C33 105 82 80 85 51 Q102 65 88 81 Q62 104 17 119 Q10 121 8 116" fill="#e55c16"/>
+    <path d="M15 103 Q29 67 41 50 Q51 39 64 44 C44 48 39 76 15 103" fill="#ffcc55"/>
+    <path d="M36 66 Q44 49 54 48 M29 80 L31 76" stroke="#fff6b0" stroke-width="5.5" fill="none"/>
+    <path d="M65 101 Q63 88 51 82 Q64 83 71 96 M40 111 Q39 104 33 99 Q42 101 45 109 M35 53 Q50 55 56 66 Q45 59 32 60 M87 83 Q84 71 75 68 Q87 68 92 77 M20 85 Q29 85 34 92 Q26 89 18 90" fill="#b94c14"/>
+    <path d="M63 96 Q60 89 53 86 M40 65 L45 66 M82 77 L79 74" fill="none" stroke="#ffbf47" stroke-width="3"/>
+  </g>
+</svg>

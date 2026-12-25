@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>礼物盒</title>
+  <defs>
+    <radialGradient id="gift-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gift-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="gift-red" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9875"/>
+      <stop offset="33%" stop-color="#ff4e43"/>
+      <stop offset="70%" stop-color="#e92836"/>
+      <stop offset="100%" stop-color="#b21835"/>
+    </linearGradient>
+    <linearGradient id="gift-gloss" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f69b19"/>
+      <stop offset="20%" stop-color="#ffe34d"/>
+      <stop offset="40%" stop-color="#ffffc6"/>
+      <stop offset="60%" stop-color="#ffc021"/>
+      <stop offset="80%" stop-color="#ec790f"/>
+      <stop offset="100%" stop-color="#ffb627"/>
+    </linearGradient>
+    <linearGradient id="gift-paper" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ee303f"/>
+      <stop offset="33%" stop-color="#ff6653"/>
+      <stop offset="67%" stop-color="#f72841"/>
+      <stop offset="100%" stop-color="#da1d45"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="117" rx="54" ry="7" fill="url(#gift-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 51H115V108Q115 119 104 119H24Q13 119 13 108Z" stroke="#812438" stroke-width="4" fill="url(#gift-paper)"/>
+    <path d="M17 64H113V77Q50 70 17 77Z" fill="#a71240"/>
+    <path d="M18 106Q21 113 29 113H97Q108 113 113 96V107Q113 117 104 117H24Q17 117 18 106" fill="#bc133e"/>
+    <g fill="url(#gift-gold)" stroke="#9d4818" stroke-width="3.5">
+      <path d="M64 35Q38 -12 19 17Q0 40 64 42 Q128 42 109 17Q90 -12 64 35Z"/>
+      <path d="M64 36Q46 16 33 21Q21 34 64 36 M64 36Q82 16 95 21Q107 34 64 36" fill="#df6812"/>
+      <rect x="52" y="22" width="24" height="21" rx="9"/>
+      <path d="M51 66H77V119H51Z" fill="url(#gift-gloss)"/>
+    </g>
+    <rect x="6" y="38" width="116" height="29" rx="8" fill="url(#gift-red)" stroke="#892038" stroke-width="3.8"/>
+    <path d="M48 38H80V67H48Z" fill="url(#gift-gloss)" stroke="#ab4a19" stroke-width="3"/>
+    <path d="M15 51Q15 46 20 46H36 M53 45H72 M87 45H112 M21 81V87 M28 17Q33 12 41 16 M85 17Q92 13 96 16" fill="none" stroke="#fff4c8" stroke-width="5"/>
+    <path d="M32 83L34 89L40 91L34 94L32 100L29 94L24 91L29 89Z M94 79L97 87L104 90L97 93L94 102L91 93L84 90L91 87Z" fill="#ffd887"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>金星</title>
+  <defs>
+    <radialGradient id="star-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star-face" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#fff996"/>
+      <stop offset="50%" stop-color="#ffe637"/>
+      <stop offset="100%" stop-color="#ffbe10"/>
+    </linearGradient>
+    <linearGradient id="star-lower" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd72b"/>
+      <stop offset="50%" stop-color="#ffa614"/>
+      <stop offset="100%" stop-color="#ff930f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="117" rx="46" ry="7" fill="url(#star-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M57 10 Q64 -1 71 10 L85 37 Q86 40 90 40 L116 44 Q128 46 119 56 L98 77 Q96 79 97 83 L102 110 Q103 121 92 116 L67 103 Q64 101 61 103 L36 116 Q25 121 26 110 L31 83 Q32 79 30 77 L9 56 Q0 46 12 44 L38 40 Q42 40 43 37Z" fill="#eb8419" stroke="#9e4c14" stroke-width="3.6"/>
+    <path d="M59 10 Q64 3 69 10 L83 38 Q85 42 89 42 L116 46 Q122 47 117 52 L95 72 Q92 75 93 81 L98 106 Q99 112 93 109 L68 96 Q64 94 60 96 L35 109 Q29 112 30 106 L35 81 Q36 75 33 72 L11 52 Q6 47 12 46 L39 42 Q43 42 45 38Z" fill="url(#star-face)"/>
+    <path d="M68 10 L83 38 Q85 42 89 42 L116 46 L81 52 L64 63Z" fill="#ffe747"/>
+    <path d="M64 63 L116 49 L95 72 Q92 75 93 81 L98 106Z" fill="#ffac12"/>
+    <path d="M64 63 L98 106 Q99 112 93 109 L68 96 L64 94Z" fill="#ffca22"/>
+    <path d="M64 63 L64 94 L35 109 Q29 112 30 106Z" fill="url(#star-lower)"/>
+    <path d="M64 63 L30 106 L35 81 Q36 75 33 72 L11 52Z" fill="#ffdf32"/>
+    <path d="M64 63 L11 50 Q9 47 13 47 L40 43 Q44 43 46 39 L60 11 Q64 5 65 11Z" fill="#fffba2"/>
+    <path d="M17 51 L41 47 Q47 46 50 40 L52 36 M56 28 L61 18" stroke="#fff" stroke-width="5" fill="none"/>
+    <path d="M94 48 L109 50 M89 86 L92 100 M36 91 L35 99" stroke="#fffda5" stroke-width="3.5" fill="none"/>
+  </g>
+</svg>

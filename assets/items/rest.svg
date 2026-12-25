@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>花园长凳</title>
+  <defs>
+    <radialGradient id="rest-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rest-wood" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd777"/>
+      <stop offset="50%" stop-color="#ffaa46"/>
+      <stop offset="100%" stop-color="#de6423"/>
+    </linearGradient>
+    <linearGradient id="rest-leaf" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e5ff58"/>
+      <stop offset="29%" stop-color="#acdf28"/>
+      <stop offset="67%" stop-color="#51bb30"/>
+      <stop offset="100%" stop-color="#128633"/>
+    </linearGradient>
+    <linearGradient id="rest-green" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#99e5b4"/>
+      <stop offset="50%" stop-color="#2ea58b"/>
+      <stop offset="100%" stop-color="#106457"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="113" rx="59" ry="8" fill="url(#rest-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g fill="url(#rest-green)" stroke="#305044" stroke-width="3.7">
+      <path d="M24 20H36V100H25Z M92 20H104V100H93Z"/>
+      <path d="M24 75H38L31 108Q28 114 17 109Z M90 75H104L111 109Q100 114 97 108Z"/>
+    </g>
+    <g fill="url(#rest-wood)" stroke="#813c21" stroke-width="3.5">
+      <rect x="11" y="17" width="106" height="20" rx="6"/>
+      <rect x="11" y="39" width="106" height="19" rx="5"/>
+      <path d="M18 65H110L121 80V87Q121 91 116 91H12Q7 91 7 87V80Z"/>
+      <path d="M8 80H120" fill="none"/>
+    </g>
+    <path d="M14 73H114 M48 30H81 M60 50H98 M25 52H36" stroke="#cc681e" stroke-width="2.7"/>
+    <path d="M18 23H66 M74 23H94 M18 44H88 M20 69H110 M14 84H111" fill="none" stroke="#fff1a2" stroke-width="3.6"/>
+    <g fill="#924422">
+      <circle cx="25" cy="29" r="2.7"/><circle cx="102" cy="29" r="2.7"/>
+      <circle cx="25" cy="50" r="2.7"/><circle cx="102" cy="50" r="2.7"/>
+    </g>
+    <path d="M30 60Q3 48 13 76 M98 60Q125 48 115 76" fill="none" stroke="#26463a" stroke-width="11"/>
+    <path d="M30 60Q3 48 13 76 M98 60Q125 48 115 76" fill="none" stroke="#3db59b" stroke-width="5.8"/>
+    <path d="M9 109Q4 87 19 98Q22 80 31 96Q42 92 42 107Q48 110 44 113H15Z M77 112Q86 93 95 102Q96 87 105 98Q126 87 120 110L108 115Z" fill="url(#rest-leaf)" stroke="#337030" stroke-width="2.8"/>
+    <path d="M20 96Q13 90 20 86Q24 80 28 86Q39 84 35 94Q37 101 29 100Q22 105 20 96" fill="#ff7b79" stroke="#a5352e" stroke-width="2.3"/>
+    <circle cx="26" cy="92" r="4" fill="#ffed55"/>
+    <circle cx="105" cy="102" r="6" fill="#fff9c6"/><circle cx="105" cy="102" r="3" fill="#ffaf12"/>
+  </g>
+</svg>

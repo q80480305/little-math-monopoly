@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>旋转木马</title>
+  <defs>
+    <radialGradient id="park-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="park-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="park-red" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9875"/>
+      <stop offset="33%" stop-color="#ff4e43"/>
+      <stop offset="70%" stop-color="#e92836"/>
+      <stop offset="100%" stop-color="#b21835"/>
+    </linearGradient>
+    <linearGradient id="park-blue" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8cefff"/>
+      <stop offset="38%" stop-color="#47c9ff"/>
+      <stop offset="71%" stop-color="#2791ed"/>
+      <stop offset="100%" stop-color="#1967ce"/>
+    </linearGradient>
+    <linearGradient id="park-cream" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffef93"/>
+      <stop offset="50%" stop-color="#fffde0"/>
+      <stop offset="100%" stop-color="#ffd04a"/>
+    </linearGradient>
+    <linearGradient id="park-sky" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9a355d" stop-opacity=".35"/>
+      <stop offset="50%" stop-color="#ffec75" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#ffc934" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="park-pony" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffdd4"/>
+      <stop offset="50%" stop-color="#fffde9"/>
+      <stop offset="100%" stop-color="#f3aa56"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="118" rx="59" ry="6" fill="url(#park-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 46H112V104H16Z" fill="url(#park-sky)"/>
+    <path d="M21 43V103 M107 43V103 M62 42V104" stroke="#91501c" stroke-width="9"/>
+    <path d="M21 43V103 M107 43V103 M62 42V104" stroke="#ffca36" stroke-width="4.5"/>
+    <path d="M16 98H112L120 110Q124 118 114 119H14Q4 118 8 110Z" fill="url(#park-red)" stroke="#7d3127" stroke-width="3.4"/>
+    <path d="M14 103H114 M12 114H116" stroke="#ffe54e" stroke-width="4"/>
+    <path d="M37 73Q25 71 28 91Q34 84 42 84 M68 67Q64 45 85 49Q96 55 90 72L80 77Z" fill="url(#park-blue)" stroke="#364d74" stroke-width="2.7"/>
+    <path d="M38 75Q44 67 61 71L70 57Q73 51 80 54L84 49L87 58L97 65Q102 74 92 75L84 73L77 82L89 89Q93 94 86 97L71 89Q61 92 53 89L43 96Q32 100 37 90L42 83Q37 81 38 75Z" fill="url(#park-pony)" stroke="#783f2b" stroke-width="3.3"/>
+    <path d="M48 70Q51 83 62 80L67 67Z" fill="#f13f4f" stroke="#ac3423" stroke-width="2.4"/>
+    <circle cx="83" cy="62" r="2.9" fill="#473126"/>
+    <path d="M92 63L87 72" stroke="#ed6e34" stroke-width="3.2"/>
+    <path d="M64 13L120 34V40Q119 54 98 45Q86 55 74 46Q64 55 51 46Q38 54 28 45Q11 53 8 41V34Z" fill="url(#park-red)" stroke="#892d23" stroke-width="3.5"/>
+    <path d="M64 14L28 34V44Q39 52 51 45V34Z M64 14L74 34V45Q86 53 98 44V34Z" fill="url(#park-cream)"/>
+    <rect x="6" y="31" width="116" height="9" rx="4" fill="url(#park-gold)" stroke="#a54b19" stroke-width="2.8"/>
+    <circle cx="64" cy="13" r="8" fill="url(#park-gold)" stroke="#98411a" stroke-width="3"/>
+    <path d="M14 34H46 M52 34H58 M62 11L64 10" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>
