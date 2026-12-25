@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>星星金币</title>
+  <defs>
+    <radialGradient id="coin-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coin-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="coin-rim" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffab18"/>
+      <stop offset="20%" stop-color="#ffee56"/>
+      <stop offset="40%" stop-color="#ffb00f"/>
+      <stop offset="60%" stop-color="#f5830c"/>
+      <stop offset="80%" stop-color="#bc540e"/>
+      <stop offset="100%" stop-color="#ef951b"/>
+    </linearGradient>
+    <linearGradient id="coin-center" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffb51d"/>
+      <stop offset="50%" stop-color="#ffcd22"/>
+      <stop offset="100%" stop-color="#ffeb5b"/>
+    </linearGradient>
+    <linearGradient id="coin-star" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffec9"/>
+      <stop offset="50%" stop-color="#ffff88"/>
+      <stop offset="100%" stop-color="#ffd11b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="49" ry="8" fill="url(#coin-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(12 64 63)">
+      <ellipse cx="68" cy="64" rx="53" ry="56" fill="url(#coin-rim)" stroke="#995014" stroke-width="4"/>
+      <path d="M107 32l6 -1 M111 42l6 -1 M114 53h6 M114 64h6 M113 75h6 M109 86h6 M102 96l6 1 M96 104l5 1 M86 110l5 2" stroke="#bf5d10" stroke-width="2.5"/>
+      <ellipse cx="59" cy="62" rx="51" ry="56" fill="url(#coin-gold)" stroke="#a65915" stroke-width="3.8"/>
+      <ellipse cx="59" cy="61" rx="47" ry="51.5" fill="none" stroke="#fff7a1" stroke-width="3.5"/>
+      <ellipse cx="59" cy="62" rx="39.5" ry="43.5" fill="url(#coin-center)" stroke="#c36a0b" stroke-width="3.6"/>
+      <path d="M21 67 C21 113 89 123 98 66" fill="none" stroke="#fff4a6" stroke-width="3"/>
+      <path d="M24 48 C30 20 67 11 86 35 C65 20 38 27 24 48" fill="#df8215"/>
+      <g transform="rotate(-12 59 62)">
+        <path d="M55 35 Q59 28 63 35 L71 51 L87 54 Q94 55 89 61 L77 73 L80 90 Q81 96 75 93 L59 85 L44 93 Q37 96 38 89 L41 73 L29 61 Q24 55 31 54 L47 51Z" fill="#cd6410"/>
+        <path d="M55 32 Q59 25 63 32 L71 48 L87 51 Q94 52 89 58 L77 70 L80 87 Q81 93 75 90 L59 82 L44 90 Q37 93 38 86 L41 70 L29 58 Q24 52 31 51 L47 48Z" fill="url(#coin-star)" stroke="#b9600c" stroke-width="2.8"/>
+        <path d="M34 55 L48 52 Q50 52 52 49 L59 35 M45 72l-2 11" fill="none" stroke="white" stroke-width="4"/>
+      </g>
+      <path d="M16 45 Q21 26 39 16 M47 13 L53 12" fill="none" stroke="white" stroke-width="5"/>
+      <path d="M97 71 Q96 85 84 96" fill="none" stroke="#fff59b" stroke-width="3"/>
+      <path d="M89 9 Q90 24 101 25 Q90 27 89 41 Q86 27 75 25 Q87 23 89 9" fill="#fff"/>
+    </g>
+  </g>
+</svg>

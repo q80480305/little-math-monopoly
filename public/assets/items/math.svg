@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>数学问号</title>
+  <defs>
+    <radialGradient id="math-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="math-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="math-blue" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8cefff"/>
+      <stop offset="38%" stop-color="#47c9ff"/>
+      <stop offset="71%" stop-color="#2791ed"/>
+      <stop offset="100%" stop-color="#1967ce"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="73" cy="118" rx="44" ry="6" fill="url(#math-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(-3 0) rotate(-7 59 64)">
+      <path d="M17 32 C25 8 52 1 73 9 C100 19 103 51 80 65 Q67 72 66 78 Q65 83 54 83 Q42 83 42 75 Q42 58 59 49 C76 41 70 25 56 27 Q46 27 40 39 Q35 48 23 43 Q15 41 17 32Z" transform="translate(5 5)" fill="#1162b6" stroke="#144683" stroke-width="4"/>
+      <path d="M17 32 C25 8 52 1 73 9 C100 19 103 51 80 65 Q67 72 66 78 Q65 83 54 83 Q42 83 42 75 Q42 58 59 49 C76 41 70 25 56 27 Q46 27 40 39 Q35 48 23 43 Q15 41 17 32Z" fill="url(#math-blue)" stroke="#144683" stroke-width="3.6"/>
+      <path d="M25 32Q33 16 49 14 M58 13H64 M48 72 Q49 65 57 60" stroke="#eaffff" stroke-width="5.5" fill="none"/>
+      <circle cx="57" cy="109" r="12.5" fill="#125ebd" stroke="#154378" stroke-width="3.5"/>
+      <circle cx="53" cy="105" r="11.9" fill="url(#math-blue)" stroke="#154378" stroke-width="3.5"/>
+      <path d="M47 103Q47 99 53 98" stroke="#fff" stroke-width="4.3" fill="none"/>
+    </g>
+    <g transform="translate(70 70) scale(.41) rotate(10 64 64)">
+      <path d="M57 10 Q64 -1 71 10 L85 37 Q86 40 90 40 L116 44 Q128 46 119 56 L98 77 Q96 79 97 83 L102 110 Q103 121 92 116 L67 103 Q64 101 61 103 L36 116 Q25 121 26 110 L31 83 Q32 79 30 77 L9 56 Q0 46 12 44 L38 40 Q42 40 43 37Z" stroke="#a55616" stroke-width="8" fill="url(#math-gold)"/>
+      <path d="M20 53L47 48L61 22" stroke="#fffcc2" stroke-width="8" fill="none"/>
+    </g>
+  </g>
+</svg>

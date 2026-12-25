@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>幸运四叶草</title>
+  <defs>
+    <radialGradient id="clover-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="clover-leaf" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e5ff58"/>
+      <stop offset="29%" stop-color="#acdf28"/>
+      <stop offset="67%" stop-color="#51bb30"/>
+      <stop offset="100%" stop-color="#128633"/>
+    </linearGradient>
+    <linearGradient id="clover-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="clover-green" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cbfc52"/>
+      <stop offset="42%" stop-color="#68da30"/>
+      <stop offset="78%" stop-color="#17af46"/>
+      <stop offset="100%" stop-color="#057743"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="72" cy="118" rx="48" ry="6" fill="url(#clover-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M57 55Q80 90 102 97C129 103 117 130 100 120Q72 106 57 55Z" fill="url(#clover-green)" stroke="#216736" stroke-width="4"/>
+    <path d="M77 90Q96 109 109 107" stroke="#ccff59" stroke-width="4" fill="none"/>
+    <g transform="translate(-3 4) rotate(5 61 57) scale(1.04)">
+    <g transform="rotate(0 61 57)">
+      <path d="M61 57 C43 52 24 34 30 18 Q41 -2 61 14 Q80 -3 91 17 C99 34 78 53 61 57Z" fill="url(#clover-green)" stroke="#226232" stroke-width="3.5"/>
+      <path d="M61 54 Q52 35 60 15 Q83 2 88 20 Q91 36 61 54" fill="url(#clover-leaf)"/>
+      <path d="M36 24 Q37 14 47 14 M69 17L74 15" fill="none" stroke="#ecff9b" stroke-width="4.5"/>
+      <path d="M61 54 Q58 45 61 29" fill="none" stroke="#d0ff59" stroke-width="3"/>
+    </g>
+    <g transform="rotate(90 61 57)">
+      <path d="M61 57 C43 52 24 34 30 18 Q41 -2 61 14 Q80 -3 91 17 C99 34 78 53 61 57Z" fill="url(#clover-green)" stroke="#226232" stroke-width="3.5"/>
+      <path d="M61 54 Q52 35 60 15 Q83 2 88 20 Q91 36 61 54" fill="url(#clover-leaf)"/>
+      <path d="M36 24 Q37 14 47 14 M69 17L74 15" fill="none" stroke="#ecff9b" stroke-width="4.5"/>
+      <path d="M61 54 Q58 45 61 29" fill="none" stroke="#d0ff59" stroke-width="3"/>
+    </g>
+    <g transform="rotate(180 61 57)">
+      <path d="M61 57 C43 52 24 34 30 18 Q41 -2 61 14 Q80 -3 91 17 C99 34 78 53 61 57Z" fill="url(#clover-green)" stroke="#226232" stroke-width="3.5"/>
+      <path d="M61 54 Q52 35 60 15 Q83 2 88 20 Q91 36 61 54" fill="url(#clover-leaf)"/>
+      <path d="M36 24 Q37 14 47 14 M69 17L74 15" fill="none" stroke="#ecff9b" stroke-width="4.5"/>
+      <path d="M61 54 Q58 45 61 29" fill="none" stroke="#d0ff59" stroke-width="3"/>
+    </g>
+    <g transform="rotate(270 61 57)">
+      <path d="M61 57 C43 52 24 34 30 18 Q41 -2 61 14 Q80 -3 91 17 C99 34 78 53 61 57Z" fill="url(#clover-green)" stroke="#226232" stroke-width="3.5"/>
+      <path d="M61 54 Q52 35 60 15 Q83 2 88 20 Q91 36 61 54" fill="url(#clover-leaf)"/>
+      <path d="M36 24 Q37 14 47 14 M69 17L74 15" fill="none" stroke="#ecff9b" stroke-width="4.5"/>
+      <path d="M61 54 Q58 45 61 29" fill="none" stroke="#d0ff59" stroke-width="3"/>
+    </g>
+      <circle cx="61" cy="57" r="8" fill="url(#clover-gold)" stroke="#508023" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

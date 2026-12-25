@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>骰子</title>
+  <defs>
+    <radialGradient id="dice-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dice-white" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffefa"/>
+      <stop offset="50%" stop-color="#fff9ea"/>
+      <stop offset="100%" stop-color="#e5d0b4"/>
+    </linearGradient>
+    <linearGradient id="dice-pip" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a3112d"/>
+      <stop offset="50%" stop-color="#ff483c"/>
+      <stop offset="100%" stop-color="#ff7a56"/>
+    </linearGradient>
+    <linearGradient id="dice-spot" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0e428f"/>
+      <stop offset="50%" stop-color="#1c83e2"/>
+      <stop offset="100%" stop-color="#41baff"/>
+    </linearGradient>
+    <linearGradient id="dice-front" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffefc"/>
+      <stop offset="50%" stop-color="#fff9ef"/>
+      <stop offset="100%" stop-color="#f3d9bc"/>
+    </linearGradient>
+    <linearGradient id="dice-side" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e3efff"/>
+      <stop offset="50%" stop-color="#ccd9ec"/>
+      <stop offset="100%" stop-color="#a9b4d4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="65" cy="115" rx="52" ry="9" fill="url(#dice-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(1.8 1) scale(.984375) rotate(-9 64 64)">
+      <path d="M54 8Q64 4 74 8L113 25Q120 28 120 41V84Q120 95 110 99L75 117Q64 124 53 118L18 100Q8 95 8 84V39Q8 29 16 25Z" fill="url(#dice-white)" stroke="#644536" stroke-width="4.2"/>
+      <path d="M10 38Q10 33 15 36L55 54Q62 57 62 65V111Q62 119 55 116L19 97Q10 93 10 84Z" fill="url(#dice-front)"/>
+      <path d="M118 38Q118 33 113 36L73 54Q66 57 66 65V111Q66 119 73 116L109 97Q118 93 118 84Z" fill="url(#dice-side)"/>
+      <path d="M18 34L57 51Q64 55 71 51L109 34 M64 56V109" fill="none" stroke="white" stroke-width="4.4"/>
+      <ellipse cx="64" cy="29" rx="16" ry="9.6" fill="url(#dice-pip)" stroke="#b72a2f" stroke-width="2"/>
+      <path d="M55 27 Q60 23 65 24" fill="none" stroke="#ffd3b6" stroke-width="3"/>
+      <g transform="matrix(1 .46 0 1 9 34)" stroke="#1358a7" stroke-width="1.8" fill="url(#dice-spot)">
+        <circle cx="13" cy="14" r="6.1"/><circle cx="40" cy="14" r="6.1"/>
+        <circle cx="26" cy="31" r="6.1"/>
+        <circle cx="13" cy="48" r="6.1"/><circle cx="40" cy="48" r="6.1"/>
+      </g>
+      <g transform="matrix(1 -.46 0 1 66 58)" stroke="#1358a7" stroke-width="1.8" fill="url(#dice-spot)">
+        <circle cx="13" cy="46" r="6.5"/><circle cx="26" cy="30" r="6.5"/><circle cx="39" cy="14" r="6.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

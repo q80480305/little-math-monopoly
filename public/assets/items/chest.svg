@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>金边宝箱</title>
+  <defs>
+    <radialGradient id="chest-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chest-red" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9875"/>
+      <stop offset="33%" stop-color="#ff4e43"/>
+      <stop offset="70%" stop-color="#e92836"/>
+      <stop offset="100%" stop-color="#b21835"/>
+    </linearGradient>
+    <linearGradient id="chest-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="chest-base" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#af1a2d"/>
+      <stop offset="50%" stop-color="#e64328"/>
+      <stop offset="100%" stop-color="#c02226"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="114" rx="57" ry="9" fill="url(#chest-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 58 Q5 17 35 15 H97 Q123 16 120 57 L115 102 Q115 111 103 112 H22 Q12 111 12 102Z" stroke="#782e1c" stroke-width="4" fill="url(#chest-red)"/>
+    <path d="M13 69H116L113 103H16Z" fill="url(#chest-base)"/>
+    <path d="M16 85H114 M12 41H115 M13 72H115" stroke="#a22c20" stroke-width="3"/>
+    <path d="M16 27 Q21 15 41 16 H89 Q108 16 112 31 Q76 23 16 27" fill="#ffb77e"/>
+    <g fill="url(#chest-gold)" stroke="#9e4918" stroke-width="3.2">
+      <path d="M16 105L10 56Q7 20 31 15H43Q27 20 28 55L33 105Z M112 105L118 56Q121 20 97 15H85Q101 20 100 55L95 105Z"/>
+      <rect x="12" y="98" width="104" height="15" rx="6"/>
+      <rect x="6" y="53" width="116" height="15" rx="5"/>
+      <path d="M50 48H78Q83 48 83 53V72Q83 84 64 89Q45 84 45 72V53Q45 48 50 48Z"/>
+    </g>
+    <path d="M57 65A8 8 0 1 1 71 65L68 68L70 78H58L60 68Z" fill="#703022"/>
+    <path d="M50 61V56Q50 53 55 53H72 M16 42Q16 30 23 24 M12 58H37 M20 103H38" fill="none" stroke="#ffffd9" stroke-width="4"/>
+    <path d="M34 34H67M75 34H80" stroke="#ffb48d" stroke-width="4"/>
+    <g fill="#984412"><circle cx="22" cy="61" r="3"/><circle cx="106" cy="61" r="3"/><circle cx="23" cy="106" r="3"/><circle cx="105" cy="106" r="3"/></g>
+  </g>
+</svg>

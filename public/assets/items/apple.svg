@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>红苹果</title>
+  <defs>
+    <radialGradient id="apple-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="apple-skin" cx="32%" cy="24%" r="81%">
+      <stop offset="0%" stop-color="#ffba73"/>
+      <stop offset="32%" stop-color="#ff8149"/>
+      <stop offset="58%" stop-color="#ff4438"/>
+      <stop offset="80%" stop-color="#e32235"/>
+      <stop offset="100%" stop-color="#a81234"/>
+    </radialGradient>
+    <linearGradient id="apple-stem" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8a13d"/>
+      <stop offset="100%" stop-color="#9e5227"/>
+    </linearGradient>
+    <linearGradient id="apple-leaf" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e5ff58"/>
+      <stop offset="29%" stop-color="#acdf28"/>
+      <stop offset="67%" stop-color="#51bb30"/>
+      <stop offset="100%" stop-color="#128633"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="118" rx="47" ry="6" fill="url(#apple-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M61 36 C45 27 26 24 13 42 C-1 61 11 99 31 114 C43 123 51 120 60 117 Q64 115 70 118 C84 123 94 120 106 106 C124 84 132 46 106 32 C90 23 76 32 68 35 Q64 37 61 36Z" fill="url(#apple-skin)" stroke="#8b3030" stroke-width="3.8"/>
+    <path d="M12 79 C21 103 40 111 52 106 Q63 102 77 105 C101 111 118 77 119 60 C121 84 104 118 86 118 C76 119 70 113 64 114 C53 115 46 124 30 110 Q17 98 12 79" fill="#a10d39" opacity=".52"/>
+    <path d="M17 55 C24 32 42 32 54 39 C38 39 29 46 26 62 C25 72 13 72 17 55" fill="#ffcd8b"/>
+    <path d="M22 53 Q26 42 38 40 M46 41l2 .5" fill="none" stroke="#fffade" stroke-width="6"/>
+    <path d="M78 37 Q95 29 104 40 Q94 36 82 42 Q76 43 78 37" fill="#ffad77"/>
+    <circle cx="97" cy="55" r="3.3" fill="#ffd789"/><circle cx="104" cy="62" r="1.9" fill="#ffd789"/>
+    <path d="M46 42 Q63 48 81 41 Q69 56 46 42" fill="#b32723"/>
+    <path d="M61 45 Q61 26 49 15 Q47 9 57 8 Q68 17 67 44Z" stroke="#713d20" stroke-width="3.4" fill="url(#apple-stem)"/>
+    <path d="M65 33 Q70 4 110 6 Q97 40 65 33Z" fill="url(#apple-leaf)" stroke="#35612b" stroke-width="3.6"/>
+    <path d="M66 33 Q85 15 105 9 Q94 31 66 33" fill="#238132" opacity=".5"/>
+    <path d="M67 34 Q81 20 96 15" fill="none" stroke="#375f27" stroke-width="2.5"/>
+    <path d="M75 21 Q83 12 96 12" fill="none" stroke="#edff92" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>金奖杯</title>
+  <defs>
+    <radialGradient id="trophy-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#713810" stop-opacity=".32"/>
+      <stop offset="67%" stop-color="#713810" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#713810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trophy-gold" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffb1"/>
+      <stop offset="22%" stop-color="#ffe645"/>
+      <stop offset="56%" stop-color="#ffb21d"/>
+      <stop offset="84%" stop-color="#f58212"/>
+      <stop offset="100%" stop-color="#ffc146"/>
+    </linearGradient>
+    <linearGradient id="trophy-gloss" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f69b19"/>
+      <stop offset="20%" stop-color="#ffe34d"/>
+      <stop offset="40%" stop-color="#ffffc6"/>
+      <stop offset="60%" stop-color="#ffc021"/>
+      <stop offset="80%" stop-color="#ec790f"/>
+      <stop offset="100%" stop-color="#ffb627"/>
+    </linearGradient>
+    <linearGradient id="trophy-base" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c87837"/>
+      <stop offset="50%" stop-color="#97412a"/>
+      <stop offset="100%" stop-color="#60332a"/>
+    </linearGradient>
+    <linearGradient id="trophy-cup" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef8912"/>
+      <stop offset="20%" stop-color="#ffd92c"/>
+      <stop offset="40%" stop-color="#fff79b"/>
+      <stop offset="60%" stop-color="#ffc81e"/>
+      <stop offset="80%" stop-color="#f18b13"/>
+      <stop offset="100%" stop-color="#ffce23"/>
+    </linearGradient>
+    <linearGradient id="trophy-medal" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffde0"/>
+      <stop offset="50%" stop-color="#ffff73"/>
+      <stop offset="100%" stop-color="#ffa919"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="118" rx="47" ry="6" fill="url(#trophy-shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="#934719" stroke-width="3.7" fill="url(#trophy-gold)">
+      <path d="M32 19H17Q4 19 6 34Q10 64 47 70V60Q22 55 18 35Q17 30 22 30H32Z M96 19H111Q124 19 122 34Q118 64 81 70V60Q106 55 110 35Q111 30 106 30H96Z"/>
+      <rect x="29" y="96" width="70" height="24" rx="6" fill="url(#trophy-base)" stroke="#583026"/>
+      <rect x="47" y="102" width="34" height="12" rx="3"/>
+      <path d="M54 69Q59 87 41 90Q34 92 35 98H93Q94 92 87 90Q69 87 74 69Z" fill="url(#trophy-gloss)"/>
+      <path d="M27 16Q27 75 64 76Q101 75 101 16Z" fill="url(#trophy-cup)"/>
+      <rect x="22" y="7" width="84" height="15" rx="7"/>
+    </g>
+    <path d="M33 24Q55 76 94 40Q86 73 64 73Q34 69 33 24" fill="#f9960a" opacity=".55"/>
+    <path d="M30 12H72 M79 12H86 M37 30Q37 40 42 47 M12 29Q12 25 17 25 M92 30L91 35" fill="none" stroke="#fffde7" stroke-width="5"/>
+    <g transform="translate(43 24) scale(.33)">
+      <path d="M57 10 Q64 -1 71 10 L85 37 Q86 40 90 40 L116 44 Q128 46 119 56 L98 77 Q96 79 97 83 L102 110 Q103 121 92 116 L67 103 Q64 101 61 103 L36 116 Q25 121 26 110 L31 83 Q32 79 30 77 L9 56 Q0 46 12 44 L38 40 Q42 40 43 37Z" stroke="#c66a0b" stroke-width="9" fill="url(#trophy-medal)"/>
+      <path d="M22 54L47 47L62 21" stroke="white" fill="none" stroke-width="8"/>
+    </g>
+    <path d="M38 102H42 M86 102H91" stroke="#eb9a50" stroke-width="3"/>
+  </g>
+</svg>

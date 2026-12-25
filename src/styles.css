@@ -1,0 +1,68 @@
+* { box-sizing: border-box; }
+:root {
+  font-family: 'Nunito Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #59331d;
+  background: #93d9b5;
+  -webkit-tap-highlight-color: transparent;
+}
+body { margin: 0; overscroll-behavior: none; }
+button { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid #235cbc; outline-offset: 3px; }
+button:disabled { cursor: default; }
+img { display: block; max-width: 100%; }
+.park-app { position: relative; min-height: 100vh; min-height: 100dvh; isolation: isolate; overflow: clip; }
+.park-app::before { content: ''; position: fixed; inset: 0; z-index: -2; background: var(--park-art) center 57% / cover; }
+.park-app::after { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #fff8b642, transparent 55%, #145a3e51); pointer-events: none; }
+.park-app[data-scene='board']::after { background: radial-gradient(ellipse at center, #fff4ba51, #143d2d92); }
+.game-scene { min-height: 100vh; min-height: 100dvh; height: 100dvh; }
+.game-btn, .round-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  min-height: 64px; min-width: 64px;
+  border: 2px solid #9e501e; border-radius: 24px; padding: 8px 22px;
+  background: linear-gradient(#fff3a5, #ffd559 55%, #ffa52a);
+  color: #67350e; font-size: 24px; line-height: 1.15; font-weight: 900;
+  box-shadow: inset 0 3px #fff9c2, inset 0 -4px #df7e2850, 0 4px #943e19, 0 7px 12px #4d270135;
+  text-shadow: 0 1px #fff5ae; transition: transform .16s ease, filter .16s ease;
+}
+.game-btn.green { border-color: #27694e; background: linear-gradient(#e9ffba, #aadd5b 60%, #75bc46); box-shadow: inset 0 3px #f5ffd4, inset 0 -4px #43822e40, 0 4px #33733d, 0 7px 12px #27451540; color: #21481d; }
+.game-btn.cream, .round-btn { border-color: #ac7540; background: linear-gradient(#fffdf0, #ffecc4 69%, #ffd496); box-shadow: inset 0 3px #fff, inset 0 -4px #dfa45c50, 0 4px #b57642, 0 7px 12px #4d270134; }
+.round-btn { min-width: 0; min-height: 0; width: 58px; height: 58px; flex-shrink: 0; border-radius: 50%; padding: 0; }
+.game-btn svg, .round-btn svg { width: 1.1em; height: 1.1em; flex-shrink: 0; stroke-width: 2.5; }
+@media (hover: hover) { :is(.game-btn,.round-btn):not(:disabled):hover { filter: brightness(1.06); transform: translateY(-2px); } }
+:is(.game-btn,.round-btn):not(:disabled):active { transform: translateY(3px); }
+.game-btn:disabled { filter: saturate(.55); }
+.park-overlay { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 14px; background: #153f32a8; }
+.event-overlay { pointer-events: none; background: #153f3260; }
+.event-overlay[data-ai='true'] { background: #153f3230; }
+.park-dialog {
+  width: min(100%, 550px); max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain;
+  padding: clamp(14px, 3vw, 28px); border: 4px solid #e5a951; border-radius: 30px;
+  background: linear-gradient(160deg, #fffcee, #ffe9bf);
+  box-shadow: inset 0 0 0 3px #fff8de, 0 5px #9e5e2e, 0 18px 50px #263b2459;
+  pointer-events: auto; animation: dialog-enter .25s cubic-bezier(.18,.82,.4,1.14) both;
+}
+.pause-dialog { display: grid; justify-items: center; text-align: center; gap: 14px; }
+.pause-dialog h1 { font-size: clamp(32px, 8vw, 50px); margin: 0 0 6px; }
+.pause-art { width: 110px; }
+.pause-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pause-actions .game-btn { font-size: clamp(17px, 4.5vw, 23px); padding-inline: 12px; }
+@keyframes dialog-enter { from { transform: translateY(12px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 660px) and (orientation: portrait) {
+  .event-overlay { align-items: end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  /* The sound and pause controls stay accessible during a turn. */
+  .event-overlay {
+    justify-items: end;
+    padding-right: max(50% - 275px, 108px + max(12px, env(safe-area-inset-right)));
+  }
+  .event-overlay .park-dialog { padding-block: 8px; }
+  .pause-dialog { gap: 8px; padding-block: 10px 16px; }
+  .pause-art { width: clamp(52px, 18dvh, 86px); }
+  .pause-dialog h1 { font-size: 30px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
