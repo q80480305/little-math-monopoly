@@ -24,7 +24,7 @@ export interface Player {
 
 export type Phase =
   | 'READY' | 'AI_TURN' | 'ROLLING_DICE' | 'MOVING'
-  | 'TILE_EVENT' | 'MATH_CHALLENGE' | 'REWARD' | 'GAME_OVER'
+  | 'TILE_EVENT' | 'MATH_CHALLENGE' | 'SHOP_PURCHASE_CHALLENGE' | 'REWARD' | 'GAME_OVER'
 
 export type RewardKind =
   | 'start' | 'purchase' | 'income' | 'visit' | 'freeVisit'

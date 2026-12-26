@@ -42,6 +42,7 @@ function takeTurn(game: GameState): GameState {
       return play(game, { type: 'HELP' })
     }
     case 'MATH_CHALLENGE': return solve(game)
+    case 'SHOP_PURCHASE_CHALLENGE': return solve(game)
     case 'REWARD': return proceed(game)
     default: return advance(game)
   }
@@ -105,7 +106,9 @@ describe('shops and rewards', () => {
     expect(game.phase).toBe('TILE_EVENT')
     const question = play(game, { type: 'HELP' })
     expect(question.phase).toBe('MATH_CHALLENGE')
-    const bought = proceed(solve(question))
+    const helped = proceed(solve(question))
+    expect(helped).toMatchObject({ phase: 'SHOP_PURCHASE_CHALLENGE', reward: null, owners: {} })
+    const bought = solve(helped)
     expect(bought.reward).toEqual({
       kind: 'purchase',
       changes: [{ player: 0, coinsBefore: 5, coinsAfter: 3, starsBefore: 0, starsAfter: 0, overflow: 0 }],
@@ -127,9 +130,15 @@ describe('shops and rewards', () => {
     const helped = solve(question)
     expect(helped.reward?.kind).toBe('help')
     const returned = proceed(helped)
-    expect(returned).toMatchObject({ phase: 'REWARD', active: 0, turn: 1, problem: null, reward: { kind: 'purchase' } })
-    expect(returned.players[0]).toMatchObject({ coins: 0, position: 4, solved: 1 })
-    const settled = proceed(returned)
+    expect(returned).toMatchObject({ phase: 'SHOP_PURCHASE_CHALLENGE', active: 0, turn: 1, problem: expect.any(Object), reward: null })
+    expect(returned.owners).toEqual({})
+    const wrongAnswer = returned.problem!.options.find(option => option !== returned.problem!.answer)!
+    const retry = play(returned, { type: 'ANSWER', answer: wrongAnswer })
+    expect(retry).toMatchObject({ phase: 'SHOP_PURCHASE_CHALLENGE', attempts: 1, owners: {} })
+    const bought = solve(retry)
+    expect(bought).toMatchObject({ phase: 'REWARD', problem: null, reward: { kind: 'purchase' }, owners: { 4: 0 } })
+    expect(bought.players[0]).toMatchObject({ coins: 0, position: 4, solved: 2 })
+    const settled = proceed(bought)
     expect(settled.players[0].coins).toBe(0)
     expect(settled.owners[4]).toBe(0)
   })
@@ -297,21 +306,22 @@ describe('park crossings', () => {
   it('counts help toward the first goal and resumes a roll through both a park and start', () => {
     const shop = visit(13, 0)
     shop.config.difficulty = 'normal'
-    const helped = proceed(solve(play(shop, { type: 'HELP' })))
+    const firstAnswer = solve(play(shop, { type: 'HELP' }))
+    const purchaseAnswer = solve(proceed(firstAnswer))
+    const helped = proceed(purchaseAnswer)
     // Pick up the child's next two turns after the shop and AI actions.
-    const first = advance({ ...helped, phase: 'MOVING', steps: 0, roll: 6 }, 3)
+    const first = advance({ ...helped, active: 0, phase: 'MOVING', steps: 0, roll: 6 }, 3)
     expect(first.phase).toBe('MOVING')
-    expect(first.players[0]).toMatchObject({ position: 16, solved: 1, coins: 0 })
+    expect(first.players[0]).toMatchObject({ position: 16, solved: 2, coins: 0 })
     const atNextShop = advance(first, 4)
     expect(atNextShop.players[0].position).toBe(19)
     const second = advance({ ...atNextShop, phase: 'MOVING', steps: 0, roll: 6 }, 3)
-    expect(second.phase).toBe('MATH_CHALLENGE')
-    expect(second.players[0].position).toBe(21)
-    const resumed = proceed(solve(second))
-    expect(resumed.players[0]).toMatchObject({ position: 22, solved: 2, coins: 2 })
+    expect(second.phase).toBe('MOVING')
+    expect(second.players[0]).toMatchObject({ position: 22, solved: 2, coins: 0 })
+    const resumed = second
     const start = advance(resumed, 3)
     expect(start.reward?.kind).toBe('start')
-    expect(start.players[0]).toMatchObject({ position: 0, laps: 1, solved: 2, coins: 4 })
+    expect(start.players[0]).toMatchObject({ position: 0, laps: 1, solved: 2, coins: 2 })
     const destination = advance(proceed(start))
     expect(destination.phase).toBe('TILE_EVENT')
     expect(destination.players[0].position).toBe(1)
@@ -357,7 +367,9 @@ describe('turns, laps and controls', () => {
     let game = fresh({}, 0)
     const lessons: string[] = []
     for (let count = 0; count < 500 && game.phase !== 'GAME_OVER'; count++) {
-      if (game.phase === 'MATH_CHALLENGE') lessons.push(game.problem!.kind)
+      if (game.phase === 'MATH_CHALLENGE' || game.phase === 'SHOP_PURCHASE_CHALLENGE') {
+        lessons.push(game.problem!.kind)
+      }
       game = takeTurn(game)
     }
     expect(game.phase).toBe('GAME_OVER')
@@ -492,7 +504,7 @@ describe('pause, restart and saved progress', () => {
     for (const value of broken) expect(isGameState(value)).toBe(false)
   })
 
-  it('restores an in-progress help task and its reward without paying twice', () => {
+  it('restores the help and purchase questions without paying twice', () => {
     const help = play(visit(4, 0), { type: 'HELP' })
     const paused = play(help, { type: 'PAUSE' })
     expect(solve(paused)).toBe(paused)
@@ -500,7 +512,11 @@ describe('pause, restart and saved progress', () => {
     if (!isGameState(restored)) throw new Error('Expected a resumable help question')
     const reward = solve(play(restored, { type: 'RESUME' }))
     expect(isGameState(reward)).toBe(true)
-    expect(solve(reward)).toBe(reward)
-    expect(proceed(reward).players[0].coins).toBe(0)
+    const purchaseQuestion = proceed(reward)
+    expect(purchaseQuestion.phase).toBe('SHOP_PURCHASE_CHALLENGE')
+    const restoredQuestion: unknown = JSON.parse(JSON.stringify(purchaseQuestion))
+    if (!isGameState(restoredQuestion)) throw new Error('Expected a resumable purchase question')
+    const purchased = solve(restoredQuestion)
+    expect(purchased).toMatchObject({ reward: { kind: 'purchase' }, owners: { 4: 0 }, players: [{ coins: 0, solved: 2 }, expect.any(Object)] })
   })
 })

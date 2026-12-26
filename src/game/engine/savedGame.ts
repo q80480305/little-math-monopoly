@@ -73,7 +73,7 @@ function validReward(game: GameState): boolean {
 function validPhase(game: GameState): boolean {
   const { phase, roll, steps, problem, reward, active, players } = game
   if (phase !== 'REWARD' && reward !== null) return false
-  if (phase !== 'REWARD' && phase !== 'MATH_CHALLENGE' && problem !== null) return false
+  if (phase !== 'REWARD' && phase !== 'MATH_CHALLENGE' && phase !== 'SHOP_PURCHASE_CHALLENGE' && problem !== null) return false
   const player = players[active]
   const tile = BOARD[player.position]
   const openShop = tile.kind === 'shop' && game.owners[tile.index] === undefined
@@ -87,6 +87,8 @@ function validPhase(game: GameState): boolean {
       if (isAI(game) || !problem || steps === 0) return false
       if (steps < roll) return needsParkChallenge(game, player.solved)
       return tile.kind === 'math' || tile.kind === 'park' || tile.kind === 'lucky' || tile.kind === 'rest' || openShop
+    case 'SHOP_PURCHASE_CHALLENGE':
+      return !isAI(game) && Boolean(problem) && roll > 0 && steps === roll && openShop
     case 'REWARD': return validReward(game)
     case 'GAME_OVER': return !game.paused && roll === 0 && reachedGoal(game)
     default: return false
@@ -110,8 +112,10 @@ export function isGameState(value: unknown): value is GameState {
     const pendingShopHelp = (value.phase === 'MATH_CHALLENGE'
       || (value.phase === 'REWARD' && record(value.reward) && value.reward.kind === 'help'))
       && tile.kind === 'shop' && (value.owners as Record<string, unknown>)[tile.index] === undefined
+    const pendingPurchaseQuestion = value.phase === 'SHOP_PURCHASE_CHALLENGE'
+      && tile.kind === 'shop' && (value.owners as Record<string, unknown>)[tile.index] === undefined
     if (!isMathProblem(problem) || problem.difficulty !== config.difficulty
-      || (!pendingShopHelp && problem.key !== recentKeys.at(-1))) return false
+      || (!pendingShopHelp && !pendingPurchaseQuestion && problem.key !== recentKeys.at(-1))) return false
   } else if (value.attempts !== 0) return false
   return validPhase(value as unknown as GameState)
 }

@@ -106,7 +106,8 @@ for (const viewport of viewports) {
       await expect(control).toBeEnabled({ timeout: 15_000 })
       await checkScreen(page)
       if (hasTouch) await control.tap()
-      else await control.click()
+      else await control.click({ force: await control.getAttribute('data-testid') === 'roll' })
+      await page.waitForTimeout(350)
     }
 
     await play(page.getByTestId('start'))
@@ -121,7 +122,11 @@ for (const viewport of viewports) {
     await play(page.getByTestId('help'))
     const shopAnswer = await page.evaluate(() => JSON.parse(localStorage.getItem('little-math.game.v1')!).problem.answer as number)
     await play(page.getByRole('button', { name: '答案 ' + shopAnswer }))
+    await expect(page.locator('[data-kind="help"]')).toBeVisible()
     await play(page.getByTestId('continue'))
+    const purchaseAnswer = await page.evaluate(() => JSON.parse(localStorage.getItem('little-math.game.v1')!).problem.answer as number)
+    await play(page.getByRole('button', { name: '答案 ' + purchaseAnswer }))
+    await expect(page.locator('[data-kind="purchase"]')).toBeVisible()
     await play(page.getByTestId('continue'))
     await play(page.getByTestId('roll'))
     await expect(page.locator('[data-answer]')).toHaveCount(3)

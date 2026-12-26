@@ -98,23 +98,36 @@ function reward(game: GameState, kind: RewardKind, coins: number, stars = 0) {
   game.phase = 'REWARD'
 }
 
-function challenge(game: GameState, preserveSeed = false) {
+function challenge(
+  game: GameState,
+  preserveSeed = false,
+  phase: 'MATH_CHALLENGE' | 'SHOP_PURCHASE_CHALLENGE' = 'MATH_CHALLENGE',
+  excludeKey?: string,
+) {
   const seed = game.seed
   const recentKeys = game.recentKeys
-  const problem = generateProblem(game.config.difficulty, game.recentKeys, () => random(game))
+  const problemKeys = excludeKey ? [...recentKeys, excludeKey].slice(-HISTORY_LIMIT) : recentKeys
+  const problem = generateProblem(game.config.difficulty, problemKeys, () => random(game))
   if (preserveSeed) {
     game.seed = seed
     game.recentKeys = recentKeys
   }
   game.problem = problem
   if (!preserveSeed) game.recentKeys = [...game.recentKeys, problem.key].slice(-HISTORY_LIMIT)
-  game.phase = 'MATH_CHALLENGE'
+  game.phase = phase
 }
 
 function rewardCorrectAnswer(game: GameState) {
   const player = game.players[game.active]
   player.solved++
   const tile = BOARD[player.position]
+  if (game.phase === 'SHOP_PURCHASE_CHALLENGE') {
+    game.problem = null
+    game.attempts = 0
+    if (tile.kind === 'shop' && game.owners[tile.index] === undefined) purchase(game, tile)
+    else finishTurn(game)
+    return
+  }
   if (tile.kind === 'shop') reward(game, 'help', player.coins >= tile.price ? 0 : 3)
   else if (tile.kind === 'lucky') reward(game, 'lucky', random(game) < 0.5 ? 1 : 2)
   else if (tile.kind === 'rest') reward(game, 'rest', 1)
@@ -174,14 +187,14 @@ function moveOne(game: GameState) {
 
 function continueReward(game: GameState) {
   const kind = game.reward?.kind
+  const previousProblemKey = game.problem?.key
   game.reward = null
   game.problem = null
   game.attempts = 0
   if (kind === 'help') {
     const tile = BOARD[game.players[game.active].position]
     if (tile.kind === 'shop' && game.owners[tile.index] === undefined && game.players[game.active].coins >= tile.price) {
-      game.problem = null
-      purchase(game, tile)
+      challenge(game, true, 'SHOP_PURCHASE_CHALLENGE', previousProblemKey)
     } else {
       finishTurn(game)
     }
@@ -236,7 +249,9 @@ function play(game: GameState, action: GameAction): boolean {
       return true
     }
     case 'TILE_EVENT': return chooseShopAction(game, action)
-    case 'MATH_CHALLENGE': return action.type === 'ANSWER' && checkAnswer(game, action.answer)
+    case 'MATH_CHALLENGE':
+    case 'SHOP_PURCHASE_CHALLENGE':
+      return action.type === 'ANSWER' && checkAnswer(game, action.answer)
     case 'REWARD':
       if (action.type !== (isAI(game) ? 'ADVANCE' : 'CONTINUE')) return false
       continueReward(game)

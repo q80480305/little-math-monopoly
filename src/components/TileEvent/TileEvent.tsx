@@ -44,7 +44,7 @@ export function getEventSpeech(game: GameState): string {
   switch (game.reward.kind) {
     case 'purchase':
       if (ai) return `${who}买下了${tile.name}！`
-      return `你有${change.coinsBefore}枚金币，买${tile.name}花了${spent}枚，还剩${change.coinsAfter}枚。你是小老板啦！`
+      return `你成功开下了${tile.name}！你是小老板啦！`
     case 'income': return `${who}回到自己的${tile.name}啦！${gain}`
     case 'visit': {
       const host = ai ? '你' : characterNames[game.players[owner.player].character]
@@ -58,8 +58,8 @@ export function getEventSpeech(game: GameState): string {
     case 'lucky': return `${who}找到幸运草啦！${gain}`
     case 'treasure': return `${who}打开了宝箱！${gain}`
     case 'park': return `游乐场送给${who}一颗星星！`
-    case 'math':
-    case 'help': return (game.problem?.success ?? `${who}答对啦！`) + gain
+    case 'math': return (game.problem?.success ?? `${who}答对啦！`) + gain
+    case 'help': return `答得真棒！${gain}`
   }
 }
 
@@ -134,6 +134,14 @@ function Wallet({ game, reward }: { game: GameState; reward: Reward }) {
   const { coinsBefore, coinsAfter, starsBefore, starsAfter, overflow } = change
   const delta = coinsAfter - coinsBefore
   if (reward.kind === 'freeVisit') return <p className="tile-note">店主请客啦！</p>
+  if (reward.kind === 'purchase') {
+    return (
+      <div className="tile-wallet">
+        <Coins before={coinsBefore} after={coinsAfter} />
+        <p className="tile-note">金币已用于开店</p>
+      </div>
+    )
+  }
   if (reward.kind === 'park') {
     return (
       <div className="tile-sum">
@@ -202,7 +210,9 @@ export function TileEvent({ game, voiceAvailable, onAction, onReplay }: TileEven
           {reward?.kind === 'treasure' && <Treasure change={reward.changes[0]} />}
           {shop && <div className="tile-label"><img src={itemArt.coin} alt="售价" />{shop.price} 枚</div>}
           {scene.label && <div className="tile-label">{scene.label}</div>}
-          {problem && <div className="tile-label tile-solution"><Check aria-hidden="true" />{solution(problem)}</div>}
+          {problem && reward?.kind !== 'help' && reward?.kind !== 'purchase' && (
+            <div className="tile-label tile-solution"><Check aria-hidden="true" />{solution(problem)}</div>
+          )}
         </div>
         {shop && (
           <div className="tile-wallet">

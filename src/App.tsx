@@ -91,6 +91,7 @@ function useTurnClock(game: GameState | null, dispatch: (action: GameAction) => 
         speak(getEventSpeech(game))
         break
       case 'MATH_CHALLENGE':
+      case 'SHOP_PURCHASE_CHALLENGE':
         if (game.attempts) audio.play('wrong')
         speak(game.attempts ? game.problem!.hint : game.problem!.speech)
         break
@@ -196,7 +197,12 @@ export function App() {
     const first = selected[0] ?? prefs.character
     const second = selected[1] ?? CHARACTERS.find(character => character !== first)!
     gesture()
-    changePrefs({ ...prefs, character: first, difficulty })
+    changePrefs({
+      ...prefs,
+      character: first,
+      secondCharacter: mode === 'family' ? second : prefs.secondCharacter,
+      difficulty,
+    })
     setIntro(difficultySpeech[difficulty])
     dispatch({ type: 'OPEN', game: createGame({ characters: [first, second], mode, difficulty, laps: prefs.laps }) })
     setScreen('game')
@@ -206,6 +212,10 @@ export function App() {
     gesture()
     audio.stop()
     setIntro('')
+    if (finished) {
+      dispatch({ type: 'CLEAR' })
+      saveGame(null)
+    }
     setScreen('home')
   }
 
@@ -238,15 +248,16 @@ export function App() {
 
   const finished = inGame?.phase === 'GAME_OVER'
   const event = inGame && !inGame.paused && (inGame.phase === 'TILE_EVENT' || inGame.phase === 'REWARD') ? inGame : null
-  const challenge = inGame && !inGame.paused && inGame.phase === 'MATH_CHALLENGE' ? inGame.problem : null
+  const challenge = inGame && !inGame.paused
+    && (inGame.phase === 'MATH_CHALLENGE' || inGame.phase === 'SHOP_PURCHASE_CHALLENGE') ? inGame.problem : null
   const adventureScene: AdventureScene | null = inGame && challenge
     ? (BOARD[inGame.players[inGame.active].position].kind === 'lucky' ? 'rainbow'
       : BOARD[inGame.players[inGame.active].position].kind === 'rest' ? 'forest' : null)
     : null
   const pause = Boolean(inGame?.paused && !settings)
   const preferredCharacter = selected.length === 0
-    ? game?.config.characters[0]
-    : game?.config.mode === 'family' ? game.config.characters[1] : undefined
+    ? prefs.character ?? game?.config.characters[0]
+    : mode === 'family' ? prefs.secondCharacter ?? game?.config.characters[1] : undefined
   // Vite's relative base is correct for asset URLs in markup, while CSS
   // resolves custom-property URLs from the emitted stylesheet directory.
   // Resolve once against the document so a deployed subdirectory keeps the

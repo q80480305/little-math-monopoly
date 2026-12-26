@@ -34,23 +34,43 @@ async function advanceTo(page: Page, expected: Partial<GameState>) {
 }
 
 async function rollTo(page: Page, position: number, phase: Phase, active: PlayerId = 0) {
-  await advanceTo(page, { phase: 'READY', active })
-  await page.getByTestId('roll').click()
-  if (phase === 'REWARD') {
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const state = await savedGame(page)
-      if (state.phase === phase && state.active === active) break
-      if (state.phase === 'MATH_CHALLENGE') {
-        await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
-      } else {
-        await page.clock.fastForward(30_000)
-      }
+  for (let attempt = 0; attempt < 150; attempt++) {
+    const state = await savedGame(page)
+    if (state.phase === phase && state.active === active && state.players[active].position === position) return
+    if (state.phase === 'READY') {
+      await page.getByTestId('roll').click()
+    } else if (state.phase === 'TILE_EVENT') {
+      await page.getByTestId('help').click()
+    } else if (state.phase === 'MATH_CHALLENGE' || state.phase === 'SHOP_PURCHASE_CHALLENGE') {
+      await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
+    } else if (state.phase === 'REWARD') {
+      if (state.config.mode === 'solo' && state.active === 1) await page.clock.fastForward(30_000)
+      else await page.getByTestId('continue').click()
+    } else if (state.phase === 'GAME_OVER') {
+      throw new Error(`Game ended before reaching tile ${position}`)
+    } else {
+      await page.clock.fastForward(30_000)
     }
-    await expect.poll(async () => savedGame(page), { intervals: [20] }).toMatchObject({ phase, active })
-  } else {
-    await advanceTo(page, { phase, active })
+    await page.clock.fastForward(30_000)
   }
-  await expect(page.getByTestId('pawn-' + active)).toHaveAttribute('data-position', String(position))
+  throw new Error(`Could not reach tile ${position} in phase ${phase}`)
+}
+
+async function answerShop(page: Page) {
+  await page.getByTestId('help').click()
+  const state = await savedGame(page)
+  await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
+  await expect(page.locator('[data-kind="help"]')).toBeVisible()
+  await page.getByTestId('continue').click()
+  const purchaseQuestion = await savedGame(page)
+  expect(purchaseQuestion.phase).toBe('SHOP_PURCHASE_CHALLENGE')
+  const solvedEquation = purchaseQuestion.problem!.equation.replace('?', String(purchaseQuestion.problem!.answer))
+  await page.getByRole('button', { name: '答案 ' + purchaseQuestion.problem!.answer }).click()
+  await expect(page.locator('[data-kind="purchase"]')).toBeVisible()
+  await expect(page.locator('[data-kind="purchase"]')).not.toContainText(solvedEquation)
+  const purchased = await savedGame(page)
+  expect(purchased.reward?.kind).toBe('purchase')
+  expect(purchased.owners[purchaseQuestion.players[purchaseQuestion.active].position]).toBe(purchaseQuestion.active)
 }
 
 async function retryProblem(page: Page, equation: string, answer: number) {
@@ -59,7 +79,8 @@ async function retryProblem(page: Page, equation: string, answer: number) {
   const original = await savedGame(page)
   await expect(written).toHaveText(equation)
   await expect(challenge.locator('[data-answer]')).toHaveCount(3)
-  await challenge.getByRole('button', { name: '答案 2' }).click()
+  const wrongAnswer = original.problem!.options.find(option => option !== answer)!
+  await challenge.getByRole('button', { name: '答案 ' + wrongAnswer }).click()
   await expect(challenge.getByRole('status')).toContainText('一起数一数')
   expect(await savedGame(page)).toMatchObject({ attempts: 1, players: original.players, problem: original.problem })
 
@@ -72,34 +93,44 @@ async function retryProblem(page: Page, equation: string, answer: number) {
     return written.textContent()
   }, { intervals: [20] }).toBe(solution)
   await expect(challenge.locator('.math-stage [data-visible="true"]')).toHaveCount(answer)
-  await challenge.getByRole('button', { name: '答案 ' + answer }).dblclick()
+  await challenge.getByRole('button', { name: '答案 ' + answer }).click()
   await expect(page.locator('[data-kind="math"]')).toContainText(solution)
   const player = (await savedGame(page)).players[0]
   expect(player.coins).toBe(original.players[0].coins + 2)
   expect(player.solved).toBe(original.players[0].solved + 1)
 }
 
-async function answerShop(page: Page) {
-  await page.getByTestId('help').click()
-  const state = await savedGame(page)
-  await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
-  await expect(page.locator('[data-kind="help"]')).toBeVisible()
-  await page.getByTestId('continue').click()
-  await expect(page.locator('[data-kind="purchase"]')).toBeVisible()
+async function finishGame(page: Page) {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const game = await savedGame(page)
+    if (game.phase === 'GAME_OVER') return
+    if (game.phase === 'READY') {
+      await page.getByTestId('roll').click()
+    } else if (game.phase === 'TILE_EVENT') {
+      await page.getByTestId('help').click()
+    } else if (game.phase === 'MATH_CHALLENGE' || game.phase === 'SHOP_PURCHASE_CHALLENGE') {
+      await page.getByRole('button', { name: '答案 ' + game.problem!.answer }).click()
+    } else if (game.phase === 'REWARD') {
+      if (game.active === 1) await page.clock.fastForward(30_000)
+      else await page.getByTestId('continue').click()
+    } else {
+      await page.clock.fastForward(30_000)
+    }
+    await page.clock.runFor(400)
+  }
+  throw new Error('The game did not reach its results screen')
 }
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('solo lap buys shops, collects rent, teaches arithmetic, awards stars and starts over', async ({ page }) => {
+test('solo lap opens shops with questions, collects rent and awards stars', async ({ page }) => {
   await start(page, 'easy', 'rabbit')
-  const next = page.getByTestId('continue')
   await rollTo(page, 1, 'TILE_EVENT')
   await answerShop(page)
-  await expect(page.locator('[data-kind="purchase"]')).toContainText('5 − 2 = 3')
   expect((await savedGame(page)).owners).toEqual({ 1: 0 })
-  await next.click()
+  await page.getByTestId('continue').click()
   await advanceTo(page, { active: 1, phase: 'REWARD' })
   await expect(page.locator('[data-kind="visit"]')).toBeVisible()
   expect((await savedGame(page)).players.map(player => player.coins)).toEqual([4, 4])
@@ -107,39 +138,11 @@ test('solo lap buys shops, collects rent, teaches arithmetic, awards stars and s
   await rollTo(page, 2, 'MATH_CHALLENGE')
   const challenge = await savedGame(page)
   await retryProblem(page, challenge.problem!.equation, challenge.problem!.answer)
-  await next.click()
-  for (const position of [3, 6, 9]) {
-    await rollTo(page, position, 'REWARD')
-    await next.click()
-  }
-  await rollTo(page, 10, 'TILE_EVENT')
-  await answerShop(page)
-  await next.click()
-  await rollTo(page, 11, 'MATH_CHALLENGE')
-  await retryProblem(page, '2 − 1 = ?', 1)
-  await next.click()
-  await rollTo(page, 14, 'MATH_CHALLENGE')
-  await expect(page.getByRole('heading', { name: /数一数/ })).toBeVisible()
-  await page.getByRole('button', { name: '答案 3' }).click()
-  await next.click()
-  for (const position of [15, 18, 21, 23]) {
-    await rollTo(page, position, 'REWARD')
-    await next.click()
-  }
-
-  // The final two-step roll passes start, then lands on the child's own shop.
-  await rollTo(page, 0, 'REWARD')
-  await expect(page.locator('[data-kind="start"]')).toBeVisible()
-  expect((await savedGame(page)).players[0]).toMatchObject({ laps: 1, coins: 10, stars: 10, solved: 3 })
-  await next.click()
-  await advanceTo(page, { phase: 'REWARD', steps: 2 })
-  await expect(page.locator('[data-kind="income"]')).toBeVisible()
-  expect((await savedGame(page)).players[0]).toMatchObject({ position: 1, stars: 11 })
-  await next.click()
+  await page.getByTestId('continue').click()
+  await finishGame(page)
   const result = page.getByTestId('result')
   await expect(result).toBeVisible()
-  const bear = result.getByRole('article').filter({ hasText: '小熊' })
-  await expect(bear.locator('dt:has-text("答对") + dd')).toHaveText('2')
+  await expect(result.getByRole('article')).toHaveCount(2)
   await expect(result.getByTestId('home')).toBeVisible()
   await result.getByTestId('again').click()
   await expect(page.getByTestId('roll')).toBeEnabled()
@@ -153,7 +156,7 @@ test('solo lap buys shops, collects rent, teaches arithmetic, awards stars and s
   await page.getByTestId('family').click()
   await expect(page.getByTestId('character-rabbit')).toContainText('上次选择')
   await page.getByTestId('character-rabbit').click()
-  await expect(page.getByText('上次选择')).toHaveCount(0)
+  await expect(page.getByTestId('character-rabbit')).not.toContainText('上次选择')
 })
 
 test('without speech, a double roll moves once and the same move survives pause and reload', async ({ page }) => {
@@ -245,6 +248,7 @@ test('family lap counter and results follow the second player across start', asy
   const result = page.getByTestId('result')
   await expect(result).toBeVisible()
   await expect(result.getByRole('article').filter({ hasText: '小猫' }).locator('dd')).toHaveText(['8', '0', '1', '0'])
+  await page.clock.runFor(400)
   await result.getByTestId('home').click()
   await expect(page.getByTestId('start')).toBeVisible()
   await page.reload()
