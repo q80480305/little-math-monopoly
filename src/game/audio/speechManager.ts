@@ -10,7 +10,10 @@ function mandarinVoice(): SpeechSynthesisVoice | undefined {
       const lang = voice.lang.toLowerCase().replaceAll('_', '-')
       if (!/^(zh|cmn)(-hans|-hant)?(-cn|-sg|-tw)?$/.test(lang)) continue
       if (/\byue\b|cantonese|粤语|粵語|广东话|廣東話/i.test(voice.name)) continue
-      const score = (lang.endsWith('-cn') ? 4 : 1) + (voice.localService ? 1 : 0)
+      const name = voice.name.toLowerCase()
+      const naturalVoice = /natural|neural|online|enhanced|premium|xiaoxiao|xiaoyi|小晓|晓晓|普通话|mandarin|putonghua/.test(name)
+      const score = (lang.endsWith('-cn') ? 6 : lang.endsWith('-sg') ? 3 : 1)
+        + (voice.localService ? 2 : 0) + (naturalVoice ? 4 : 0)
       if (score > bestScore) {
         preferred = voice
         bestScore = score
@@ -108,7 +111,10 @@ function playVoice(phrase: string, volume: number, voice: SpeechSynthesisVoice):
       utterance.lang = 'zh-CN'
       utterance.voice = voice
       utterance.volume = volume
-      utterance.rate = counting ? 1.1 : 0.88
+      // A slower pace and a little brightness make Mandarin explanations easier
+      // for young listeners to follow. Counting stays lively without rushing.
+      utterance.rate = counting ? 1.0 : 0.82
+      utterance.pitch = 1.08
       utterance.onend = finish
       utterance.onerror = finish
       // Bound both startup and playback if the platform fails to send events.
