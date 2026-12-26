@@ -24,7 +24,7 @@ interface PicturesProps {
 
 // Reserve each object's place throughout the animation so a child can track it.
 function Pictures({ src, count, capacity = count, columns, countAlong, markAfter }: PicturesProps) {
-  const width = Math.max(1, columns ?? (capacity > 5 ? Math.ceil(capacity / 2) : capacity))
+  const width = Math.max(1, columns ?? Math.min(5, capacity))
   const grid = {
     '--math-columns': width,
     '--math-rows': Math.max(1, Math.ceil(capacity / width)),
@@ -116,7 +116,8 @@ function Demonstration({ problem, demo }: { problem: MathProblem; demo: boolean 
     first = Math.min(target, value)
     second = value - first
   }
-  const columns = split ? Math.max(target, problem.answer) : Math.max(start, paired ?? 0)
+  const capacity = Math.max(start, paired ?? 0, split ? problem.answer : 0)
+  const columns = Math.min(5, capacity)
   const [before, after] = problem.equation.split('?')
   return (
     <>
@@ -130,7 +131,7 @@ function Demonstration({ problem, demo }: { problem: MathProblem; demo: boolean 
           {[first, second].map((amount, row) => (
             <div key={row} className="math-pair-row" data-highlight={reveal && other !== undefined && amount === problem.answer}>
               <b>{split && row === 1 && !demo ? '?' : amount}</b>
-              <Pictures src={src} columns={columns} capacity={columns}
+              <Pictures src={src} columns={columns} capacity={capacity}
                 count={amount} markAfter={demo && !split ? Math.min(first, second) : undefined} />
             </div>
           ))}

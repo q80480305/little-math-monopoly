@@ -95,8 +95,8 @@ export function CharacterSelect({ mode, selected, preferred, onPick, onBack }: C
 
 const lessons = [
   { id: 'easy', level: '初级', title: '5 以内数学启蒙', art: itemArt.apple },
-  { id: 'normal', level: '中级', title: '10 以内加减法', art: itemArt.coin },
-  { id: 'advanced', level: '进阶', title: '10 以内综合挑战', art: itemArt.chest },
+  { id: 'normal', level: '中级', title: '12 以内加减法', art: itemArt.coin },
+  { id: 'advanced', level: '进阶', title: '20 以内综合挑战', art: itemArt.chest },
 ] as const
 
 interface DifficultyProps {

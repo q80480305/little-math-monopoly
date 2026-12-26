@@ -32,7 +32,7 @@ export interface MathProblem extends Exercise {
   equation: string
 }
 
-export const limits = { easy: 5, normal: 10, advanced: 10 }
+export const limits = { easy: 5, normal: 12, advanced: 20 }
 const curriculum = { easy: basic, normal: basic, advanced }
 
 // Enumerating the small, bounded number space lets us exclude recent facts
@@ -55,7 +55,9 @@ function buildLesson(difficulty: Difficulty, kind: MathKind) {
     }
 
     if (kind === 'pattern') {
-      for (const step of [-2, -1, 1, 2]) {
+      const stepLimit = difficulty === 'advanced' ? 3 : 2
+      for (let step = -stepLimit; step <= stepLimit; step++) {
+        if (step === 0) continue
         const answer = start + 3 * step
         if (answer < 1 || answer > limit) continue
         const sequence = [start, start + step, start + 2 * step]
@@ -65,10 +67,12 @@ function buildLesson(difficulty: Difficulty, kind: MathKind) {
     }
 
     if (kind === 'chain') {
-      for (const first of [-3, -2, -1, 1, 2, 3]) {
+      const changeLimit = difficulty === 'advanced' ? 5 : 3
+      for (let first = -changeLimit; first <= changeLimit; first++) {
+        if (first === 0) continue
         const middle = start + first
         if (middle < 1 || middle > limit) continue
-        for (let amount = 1; amount <= 3; amount++) {
+        for (let amount = 1; amount <= changeLimit; amount++) {
           const second = first > 0 ? -amount : amount
           const answer = middle + second
           if (answer >= 0 && answer <= limit) include({ start, changes: [first, second] }, answer)

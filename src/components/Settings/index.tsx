@@ -17,8 +17,8 @@ interface SettingsProps {
 
 const levels = [
   ['easy', '初级', '5 以内'],
-  ['normal', '中级', '10 以内'],
-  ['advanced', '进阶', '10 以内综合'],
+  ['normal', '中级', '12 以内'],
+  ['advanced', '进阶', '20 以内综合'],
 ] as const
 
 const channels = [

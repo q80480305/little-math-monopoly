@@ -60,7 +60,7 @@ function checkVisual({ visual, kind, answer, options, speech }: MathProblem, lim
     case 'pattern': {
       expect(sequence).toHaveLength(3)
       const step = sequence![1] - start
-      expect([1, 2]).toContain(Math.abs(step))
+      expect([1, 2, 3]).toContain(Math.abs(step))
       expect(sequence).toEqual([start, start + step, start + 2 * step])
       expect(answer).toBe(start + 3 * step)
       break
@@ -71,7 +71,7 @@ function checkVisual({ visual, kind, answer, options, speech }: MathProblem, lim
 describe('preschool math', () => {
   it.each(difficulties)('keeps randomized %s pictures, narration, answers and choices consistent', difficulty => {
     const random = makeRandom(187)
-    const limit = difficulty === 'easy' ? 5 : 10
+    const limit = difficulty === 'easy' ? 5 : difficulty === 'normal' ? 12 : 20
     const positions = new Set<number>()
     let history: string[] = []
     for (let turn = 0; turn < 200; turn++) {
@@ -108,7 +108,7 @@ describe('preschool math', () => {
 
   it.each(['easy', 'normal'] as const)('supports the upper limit and taking everything away on %s', difficulty => {
     const highest = () => 1 - Number.EPSILON
-    const limit = difficulty === 'easy' ? 5 : 10
+    const limit = difficulty === 'easy' ? 5 : 12
     const add = generateProblem(difficulty, [], highest)
     expect(add.answer).toBe(limit)
     const subtract = generateProblem(difficulty, [add.key], highest)
@@ -120,6 +120,34 @@ describe('preschool math', () => {
     const count = generateProblem(difficulty, [subtract.key], highest)
     expect(count.answer).toBe(limit)
     expect(generateProblem(difficulty, [subtract.key], () => 0).answer).toBe(1)
+  })
+
+  it('uses values above ten and larger steps in the advanced course', () => {
+    const random = makeRandom(2026)
+    let history: string[] = []
+    const problems = Array.from({ length: 300 }, () => {
+      const problem = generateProblem('advanced', history, random)
+      history = [...history, problem.key].slice(-10)
+      return problem
+    })
+
+    expect(problems.some(problem => problem.answer > 10)).toBe(true)
+    expect(problems.some(problem => problem.kind === 'chain' && problem.visual.changes.some(change => Math.abs(change) > 3))).toBe(true)
+    expect(problems.some(problem => problem.kind === 'pattern' && Math.abs(problem.visual.sequence![1] - problem.visual.sequence![0]) === 3)).toBe(true)
+    for (const problem of problems) checkVisual(problem, 20)
+  })
+
+  it('extends the normal course through twelve', () => {
+    const random = makeRandom(1200)
+    let history: string[] = []
+    const problems = Array.from({ length: 100 }, () => {
+      const problem = generateProblem('normal', history, random)
+      history = [...history, problem.key].slice(-10)
+      return problem
+    })
+
+    expect(problems.some(problem => problem.answer > 10)).toBe(true)
+    for (const problem of problems) checkVisual(problem, 12)
   })
 
   it('rejects inconsistent saved exercises and keeps generated arrays independent', () => {
