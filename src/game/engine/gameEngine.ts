@@ -108,7 +108,10 @@ function challenge(game: GameState) {
 function rewardCorrectAnswer(game: GameState) {
   const player = game.players[game.active]
   player.solved++
-  if (BOARD[player.position].kind === 'shop') reward(game, 'help', 3)
+  const tile = BOARD[player.position]
+  if (tile.kind === 'shop') reward(game, 'help', 3)
+  else if (tile.kind === 'lucky') reward(game, 'lucky', random(game) < 0.5 ? 1 : 2)
+  else if (tile.kind === 'rest') reward(game, 'rest', 1)
   else reward(game, 'math', 2)
 }
 
@@ -147,10 +150,11 @@ function land(game: GameState) {
     case 'start': return reward(game, 'start', 2)
     case 'shop': return visitShop(game, tile)
     case 'math': return isAI(game) ? rewardCorrectAnswer(game) : challenge(game)
-    case 'lucky': return reward(game, 'lucky', random(game) < 0.5 ? 1 : 2)
+    case 'lucky':
+      return isAI(game) ? reward(game, 'lucky', random(game) < 0.5 ? 1 : 2) : challenge(game)
     case 'treasure': return reward(game, 'treasure', 3)
     case 'park': return reward(game, 'park', 0, 1)
-    case 'rest': return reward(game, 'rest', 1)
+    case 'rest': return isAI(game) ? reward(game, 'rest', 1) : challenge(game)
   }
 }
 

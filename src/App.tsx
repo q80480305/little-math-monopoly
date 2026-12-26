@@ -1,13 +1,14 @@
 import { House, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react'
 import { GameBoard } from './components/GameBoard'
+import { AdventureChallenge, type AdventureScene } from './components/AdventureChallenge/AdventureChallenge'
 import { MathChallenge } from './components/MathChallenge/MathChallenge'
 import { CharacterSelect, DifficultySelect, Home, Result } from './components/Screens'
 import { clearPreferences, defaultPreferences, loadPreferences, savePreferences, Settings, type Preferences } from './components/Settings'
 import { getEventSpeech, TileEvent } from './components/TileEvent/TileEvent'
 import { characterNames, itemArt, scenes } from './game/assets/assetManifest'
 import { audio } from './game/audio'
-import { CHARACTERS, createGame, gameReducer, isAI, type Character, type GameAction, type GameCommand, type GameState, type Mode } from './game/engine'
+import { BOARD, CHARACTERS, createGame, gameReducer, isAI, type Character, type GameAction, type GameCommand, type GameState, type Mode } from './game/engine'
 import type { Difficulty } from './game/math'
 import { loadGame, saveGame } from './game/storage'
 
@@ -238,6 +239,10 @@ export function App() {
   const finished = inGame?.phase === 'GAME_OVER'
   const event = inGame && !inGame.paused && (inGame.phase === 'TILE_EVENT' || inGame.phase === 'REWARD') ? inGame : null
   const challenge = inGame && !inGame.paused && inGame.phase === 'MATH_CHALLENGE' ? inGame.problem : null
+  const adventureScene: AdventureScene | null = inGame && challenge
+    ? (BOARD[inGame.players[inGame.active].position].kind === 'lucky' ? 'rainbow'
+      : BOARD[inGame.players[inGame.active].position].kind === 'rest' ? 'forest' : null)
+    : null
   const pause = Boolean(inGame?.paused && !settings)
   const preferredCharacter = selected.length === 0
     ? game?.config.characters[0]
@@ -267,12 +272,16 @@ export function App() {
           onAction={action => { gesture(); dispatch(action) }} onReplay={() => { audio.unlock(); speak(getEventSpeech(event)) }} />
       </div>
     </div>}
-    {challenge && <div className="park-overlay event-overlay">
+    {challenge && <div className={'park-overlay event-overlay' + (adventureScene ? ' adventure-overlay' : '')}>
       <div className="park-dialog" role="dialog" aria-label="数学挑战">
-        <MathChallenge key={challenge.key} problem={challenge} attempts={game!.attempts} voiceAvailable={voiceAvailable}
+        {adventureScene ? <AdventureChallenge scene={adventureScene} problem={challenge} attempts={game!.attempts} voiceAvailable={voiceAvailable}
           onAnswer={answer => { gesture(); send({ type: 'ANSWER', answer }) }}
           onReplay={() => { audio.unlock(); speak(challenge.speech) }}
           onHint={() => { audio.unlock(); audio.play('hint'); speak(challenge.hint) }} />
+          : <MathChallenge key={challenge.key} problem={challenge} attempts={game!.attempts} voiceAvailable={voiceAvailable}
+            onAnswer={answer => { gesture(); send({ type: 'ANSWER', answer }) }}
+            onReplay={() => { audio.unlock(); speak(challenge.speech) }}
+            onHint={() => { audio.unlock(); audio.play('hint'); speak(challenge.hint) }} />}
       </div>
     </div>}
     {pause && <div className="park-overlay" role="presentation">

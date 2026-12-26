@@ -26,7 +26,7 @@ Playwright 在桌面 Chromium、模拟 Pixel 7 的 Chromium 和模拟 iPhone 13 
 | 9 | 余额不足 | 0 金币时直接购买无效，参观免费。帮忙答对后得 3 枚，返回原店购买后余额为 0。[帮忙回店](../tests/unit/engine.test.ts#L124) · [免费参观](../tests/unit/engine.test.ts#L160) |
 | 10 | 收取参观费 | 访客支付 1 枚，店主收到 1 枚。店主已有 10 枚时改得 1 颗星。[双人账目](../tests/unit/engine.test.ts#L140) |
 | 11 | 自营店收入 | 回到自己的店，金币从 5 增至 6。亲子最后一步的收入计入结算。[店铺收入](../tests/unit/engine.test.ts#L160) · [结算明细](../tests/e2e/journey.spec.ts#L188) |
-| 12 | 数学挑战 | 到达数学格显示题目和三个选项。经过游乐场时，练习数不足会触发补题，答完继续走。[答题流程](../tests/e2e/journey.spec.ts#L43) · [游乐场](../tests/unit/engine.test.ts#L250) |
+| 12 | 数学挑战 | 到达数学格、彩虹桥或迷雾森林显示题目和三个选项。答对冒险题才能通过场景，经过游乐场时练习数不足也会触发补题，答完继续走。[答题流程](../tests/e2e/journey.spec.ts#L43) · [游乐场](../tests/unit/engine.test.ts#L250) |
 | 13 | 加法 | 界面演示 `1 + 2 = 3`，生成器覆盖和为 5、10 的上界。[整局答题](../tests/e2e/journey.spec.ts#L73) · [边界值](../tests/unit/math.test.ts#L109) |
 | 14 | 减法 | 界面演示 `2 − 1 = 1`，全部拿走时答案为 0，选项包含 0。[整局答题](../tests/e2e/journey.spec.ts#L73) · [减至零](../tests/unit/math.test.ts#L109) |
 | 15 | 答错重试 | 连错五次保留原题，双方金币不变。界面可重听、看演示再答。[连续重试](../tests/unit/engine.test.ts#L186) · [提示与演示](../tests/e2e/journey.spec.ts#L43) |

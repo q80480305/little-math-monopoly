@@ -36,7 +36,20 @@ async function advanceTo(page: Page, expected: Partial<GameState>) {
 async function rollTo(page: Page, position: number, phase: Phase, active: PlayerId = 0) {
   await advanceTo(page, { phase: 'READY', active })
   await page.getByTestId('roll').click()
-  await advanceTo(page, { phase, active })
+  if (phase === 'REWARD') {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const state = await savedGame(page)
+      if (state.phase === phase && state.active === active) break
+      if (state.phase === 'MATH_CHALLENGE') {
+        await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
+      } else {
+        await page.clock.fastForward(30_000)
+      }
+    }
+    await expect.poll(async () => savedGame(page), { intervals: [20] }).toMatchObject({ phase, active })
+  } else {
+    await advanceTo(page, { phase, active })
+  }
   await expect(page.getByTestId('pawn-' + active)).toHaveAttribute('data-position', String(position))
 }
 

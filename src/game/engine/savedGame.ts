@@ -53,7 +53,7 @@ function validReward(game: GameState): boolean {
     // A correct answer has already increased the player's solved count.
     if (kind !== 'math' || !player.solved || !needsParkChallenge(game, player.solved - 1)) return false
   }
-  if (Boolean(problem) !== (kind === 'help' || (kind === 'math' && !isAI(game)))) return false
+  if (Boolean(problem) !== (kind === 'help' || ((kind === 'math' || kind === 'lucky' || kind === 'rest') && !isAI(game)))) return false
   switch (kind) {
     case 'help': return tile.kind === 'shop' && owner === undefined && !isAI(game)
     case 'income':
@@ -61,11 +61,11 @@ function validReward(game: GameState): boolean {
     case 'visit':
     case 'freeVisit': return tile.kind === 'shop' && owner === 1 - active
     case 'math': return tile.kind === 'math' || tile.kind === 'park'
+    case 'lucky':
+    case 'rest': return tile.kind === kind
     case 'start':
     case 'treasure':
-    case 'lucky':
-    case 'park':
-    case 'rest': return tile.kind === kind
+    case 'park': return tile.kind === kind
     default: return false
   }
 }
@@ -86,7 +86,8 @@ function validPhase(game: GameState): boolean {
     case 'MATH_CHALLENGE':
       if (isAI(game) || !problem || steps === 0) return false
       if (steps < roll) return needsParkChallenge(game, player.solved)
-      return tile.kind === 'math' || tile.kind === 'park' || (openShop && player.coins < tile.price)
+      return tile.kind === 'math' || tile.kind === 'park' || tile.kind === 'lucky' || tile.kind === 'rest'
+        || (openShop && player.coins < tile.price)
     case 'REWARD': return validReward(game)
     case 'GAME_OVER': return !game.paused && roll === 0 && reachedGoal(game)
     default: return false
