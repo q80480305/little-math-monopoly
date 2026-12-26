@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createGame } from '../../src/game/engine'
+import { createGame, isGameState } from '../../src/game/engine'
 import { generateProblem } from '../../src/game/math'
 
 test('adventure scenes require a math answer before the child can pass', async ({ page }) => {
@@ -11,6 +11,7 @@ test('adventure scenes require a math answer before the child can pass', async (
   game.steps = 3
   game.problem = generateProblem('easy', [], () => 0)
   game.recentKeys = [game.problem.key]
+  expect(isGameState(game)).toBe(true)
   await page.evaluate(save => localStorage.setItem('little-math.game.v1', JSON.stringify(save)), game)
   await page.reload()
   await page.getByTestId('resume').click()

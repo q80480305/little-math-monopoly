@@ -58,8 +58,8 @@ function validReward(game: GameState): boolean {
     case 'help': return tile.kind === 'shop' && owner === undefined && !isAI(game)
     case 'income':
     case 'purchase': return tile.kind === 'shop' && owner === active
-    case 'visit':
-    case 'freeVisit': return tile.kind === 'shop' && owner === 1 - active
+    case 'visit': return tile.kind === 'shop' && owner === 1 - active
+    case 'freeVisit': return tile.kind === 'shop' && (owner === 1 - active || owner === undefined)
     case 'math': return tile.kind === 'math' || tile.kind === 'park'
     case 'lucky':
     case 'rest': return tile.kind === kind

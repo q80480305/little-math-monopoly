@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BOARD, createGame, gameReducer, getShops, isAI, isGameState,
+  BOARD, createGame, gameReducer, getShops, isAI, isGameState, withoutSoloNpc,
   type GameCommand, type GameConfig, type GameState, type PlayerId,
 } from '../../src/game/engine'
 
@@ -22,6 +22,7 @@ function advance(game: GameState, ticks = 1): GameState {
 /** Start one hop before the destination to exercise both movement and landing. */
 function visit(index: number, coins = 5, owner?: PlayerId): GameState {
   const game = fresh()
+  if (owner !== undefined) game.config.mode = 'family'
   game.phase = 'MOVING'
   game.roll = 1
   game.players[0].position = (index + BOARD.length - 1) % BOARD.length
@@ -119,8 +120,9 @@ describe('shops and rewards', () => {
     expect(gameReducer(bought, { type: 'CONTINUE', revision: question.revision })).toBe(bought)
     expect(play(bought, { type: 'CONTINUE' })).not.toBe(bought)
     const skipped = play(game, { type: 'SKIP' })
-    expect(skipped).toMatchObject({ owners: {}, active: 1, phase: 'AI_TURN' })
+    expect(skipped).toMatchObject({ owners: {}, active: 0, phase: 'READY', turn: 2 })
     expect(skipped.players[0].coins).toBe(5)
+    expect(skipped.players[1]).toEqual(game.players[1])
   })
 
   it('requires a shop answer even with coins and buys the shop after the answer', () => {
@@ -151,7 +153,7 @@ describe('shops and rewards', () => {
     expect(advance(paid)).toBe(paid)
     expect(proceed(paid).players).toEqual(paid.players)
 
-    const full = fresh()
+    const full = fresh({ mode: 'family' })
     full.owners[1] = 0
     full.players[0].coins = 10
     full.active = 1
@@ -217,18 +219,21 @@ describe('shops and rewards', () => {
     expect(proceed(correct)).toMatchObject({ problem: null, attempts: 0 })
   })
 
-  it('counts an AI math answer once without advancing the child’s question sequence', () => {
-    const ai = proceed(solve(visit(2)))
-    const moving = advance({ ...advance(ai), roll: 2 }, 3)
-    const landed = advance(moving)
-    expect(landed).toMatchObject({ phase: 'REWARD', problem: null, reward: { kind: 'math' } })
-    expect(landed.players[1]).toMatchObject({ position: 2, coins: 7, solved: 1 })
-    expect(gameReducer(landed, { type: 'ADVANCE', revision: moving.revision })).toBe(landed)
+  it('keeps solo math turns on the selected player without an NPC turn', () => {
+    const question = visit(2)
+    const npcSlot = question.players[1]
+    const settled = proceed(solve(question))
+    expect(settled).toMatchObject({ active: 0, phase: 'READY', turn: 2 })
+    expect(isAI(settled)).toBe(false)
+    expect(settled.players[1]).toEqual(npcSlot)
+    expect(settled.config.characters).toEqual(['rabbit', 'rabbit'])
+  })
 
-    const settled = advance(landed)
-    expect(settled).toMatchObject({ active: 0, phase: 'READY', seed: moving.seed, recentKeys: ai.recentKeys })
-    expect(settled.players[1]).toMatchObject({ coins: 7, solved: 1 })
-    expect(settled.players[0]).toEqual(ai.players[0])
+  it('creates solo games with the chosen character in the unused player slot', () => {
+    const game = fresh()
+    expect(game.config.characters).toEqual(['rabbit', 'rabbit'])
+    expect(game.players[1].character).toBe('rabbit')
+    expect(isAI(game)).toBe(false)
   })
 })
 
@@ -264,7 +269,6 @@ describe('park crossings', () => {
           game = game.phase === 'TILE_EVENT' ? play(game, { type: 'SKIP' }) : takeTurn(game)
           expect(isGameState(game)).toBe(true)
         }
-        for (let count = 0; isAI(game) && count < 20; count++) game = advance(game)
       }
       expect(positions.length).toBeGreaterThanOrEqual(2)
       expect(game.players[0].laps).toBe(lap + 1)
@@ -309,7 +313,7 @@ describe('park crossings', () => {
     const firstAnswer = solve(play(shop, { type: 'HELP' }))
     const purchaseAnswer = solve(proceed(firstAnswer))
     const helped = proceed(purchaseAnswer)
-    // Pick up the child's next two turns after the shop and AI actions.
+    // Pick up the child's next two rolls after the shop.
     const first = advance({ ...helped, active: 0, phase: 'MOVING', steps: 0, roll: 6 }, 3)
     expect(first.phase).toBe('MOVING')
     expect(first.players[0]).toMatchObject({ position: 16, solved: 2, coins: 0 })
@@ -328,15 +332,7 @@ describe('park crossings', () => {
     expect(play(destination, { type: 'SKIP' }).phase).toBe('GAME_OVER')
   })
 
-  it('leaves AI travel automatic and uses each family player’s own progress', () => {
-    const ai = fresh()
-    ai.active = 1
-    ai.players[1].position = 20
-    ai.phase = 'MOVING'
-    ai.roll = 2
-    const travel = advance(ai, 2)
-    expect(travel.players[1].position).toBe(22)
-    expect(advance(travel)).toMatchObject({ phase: 'REWARD', reward: { kind: 'purchase' }, owners: { 22: 1 } })
+  it('uses each family player’s own progress', () => {
     const family = fresh({ mode: 'family' })
     family.active = 1
     family.players[0].solved = 3
@@ -349,7 +345,7 @@ describe('park crossings', () => {
   it('settles the final park hop once and gives a star instead when the checkpoint is met', () => {
     const park = visit(15)
     const next = proceed(solve(park))
-    expect(next.phase).toBe('AI_TURN')
+    expect(next.phase).toBe('READY')
     expect(next.players[0]).toMatchObject({ position: 15, solved: 1, coins: 7, stars: 0 })
     const met = fresh()
     met.players[0].position = 14
@@ -409,20 +405,56 @@ describe('turns, laps and controls', () => {
     const destination = advance(resumed, 2)
     expect(destination.players[0]).toMatchObject({ position: 2, coins: 7, laps: 1 })
     expect(destination.phase).toBe('MATH_CHALLENGE')
-    expect(proceed(solve(destination)).phase).toBe('AI_TURN')
+    expect(proceed(solve(destination))).toMatchObject({ active: 0, phase: 'READY' })
   })
 
-  it('uses the child’s laps in solo mode even if the AI finishes first', () => {
+  it('keeps solo turns on the selected child throughout the game', () => {
     const game = play(visit(1), { type: 'SKIP' })
-    expect(isAI(game)).toBe(true)
-    expect(play(game, { type: 'ROLL' })).toBe(game)
-    game.players[1].position = 23
-    let ai = advance(game)
-    expect(ai.phase).toBe('ROLLING_DICE')
-    for (let i = 0; i < 12 && isAI(ai); i++) ai = advance(ai)
-    expect(ai).toMatchObject({ active: 0, phase: 'READY', turn: 3 })
-    expect(ai.players[1].laps).toBe(1)
-    expect(ai.players[0].laps).toBe(0)
+    expect(game).toMatchObject({ active: 0, phase: 'READY', turn: 2 })
+    expect(isAI(game)).toBe(false)
+    expect(play(game, { type: 'ROLL' }).phase).toBe('ROLLING_DICE')
+  })
+
+  it('removes legacy solo NPC turns and refunds NPC shop payments from saved games', () => {
+    const oldGame = fresh({ mode: 'family' })
+    oldGame.config.mode = 'solo'
+    oldGame.config.characters = ['rabbit', 'bear']
+    oldGame.players[1].character = 'bear'
+    oldGame.active = 1
+    oldGame.players[1].position = 0
+    oldGame.owners[1] = 0
+    oldGame.phase = 'MOVING'
+    oldGame.roll = 1
+    const visiting = advance(oldGame, 2)
+    expect(visiting.reward?.kind).toBe('visit')
+    expect(isGameState(visiting)).toBe(true)
+
+    const migrated = withoutSoloNpc(visiting)
+    expect(migrated).toMatchObject({ active: 0, phase: 'READY', turn: visiting.turn })
+    expect(migrated.config.characters).toEqual(['rabbit', 'rabbit'])
+    expect(migrated.players[0]).toMatchObject({ coins: 5, stars: 0 })
+    expect(migrated.players[1]).toMatchObject({ character: 'rabbit', position: 0, coins: 5, stars: 0 })
+    expect(migrated.owners).toEqual({ 1: 0 })
+    expect(isGameState(migrated)).toBe(true)
+  })
+
+  it('turns visits to an NPC-owned shop into a free visit when loading an old solo save', () => {
+    const oldGame = fresh({ mode: 'family' })
+    oldGame.config.mode = 'solo'
+    oldGame.config.characters = ['rabbit', 'bear']
+    oldGame.players[1].character = 'bear'
+    oldGame.players[0].position = 0
+    oldGame.players[0].coins = 5
+    oldGame.owners[1] = 1
+    oldGame.phase = 'MOVING'
+    oldGame.roll = 1
+    const visiting = advance(oldGame, 2)
+    expect(visiting.reward?.kind).toBe('visit')
+    const migrated = withoutSoloNpc(visiting)
+    expect(migrated.reward).toMatchObject({ kind: 'freeVisit' })
+    expect(migrated.players[0]).toMatchObject({ coins: 5, stars: 0 })
+    expect(migrated.owners).toEqual({})
+    expect(isGameState(migrated)).toBe(true)
   })
 
   it('lets the second family player finish the round after the first reaches the goal', () => {

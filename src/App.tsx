@@ -31,8 +31,8 @@ function restore(): GameState | null {
 const countWords = ['', '一', '二', '三', '四', '五', '六']
 const difficultySpeech: Record<Difficulty, string> = {
   easy: '一起练习五以内的数数和加减法。',
-  normal: '一起练习十以内的加减法。',
-  advanced: '一起找规律，挑战十以内的进阶题。',
+  normal: '一起练习十二以内的加减法。',
+  advanced: '一起找规律，挑战二十以内的进阶题。',
 }
 
 function speak(text: string) {
@@ -195,7 +195,7 @@ export function App() {
 
   function begin(difficulty: Difficulty) {
     const first = selected[0] ?? prefs.character
-    const second = selected[1] ?? CHARACTERS.find(character => character !== first)!
+    const second = mode === 'family' ? selected[1] ?? CHARACTERS.find(character => character !== first)! : first
     gesture()
     changePrefs({
       ...prefs,

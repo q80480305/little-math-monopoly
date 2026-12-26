@@ -127,13 +127,18 @@ test.afterEach(async ({ page }) => {
 
 test('solo lap opens shops with questions, collects rent and awards stars', async ({ page }) => {
   await start(page, 'easy', 'rabbit')
+  const initial = await savedGame(page)
+  expect(initial.config.characters).toEqual(['rabbit', 'rabbit'])
+  await expect(page.getByTestId('player-card-1')).toHaveCount(0)
+  await expect(page.getByTestId('pawn-1')).toHaveCount(0)
   await rollTo(page, 1, 'TILE_EVENT')
   await answerShop(page)
   expect((await savedGame(page)).owners).toEqual({ 1: 0 })
   await page.getByTestId('continue').click()
-  await advanceTo(page, { active: 1, phase: 'REWARD' })
-  await expect(page.locator('[data-kind="visit"]')).toBeVisible()
-  expect((await savedGame(page)).players.map(player => player.coins)).toEqual([4, 4])
+  await expect(page.getByTestId('roll')).toBeEnabled()
+  expect(await savedGame(page)).toMatchObject({ active: 0, phase: 'READY', turn: 2 })
+  await expect(page.getByTestId('player-card-1')).toHaveCount(0)
+  await expect(page.getByTestId('pawn-1')).toHaveCount(0)
 
   await rollTo(page, 2, 'MATH_CHALLENGE')
   const challenge = await savedGame(page)
@@ -142,7 +147,7 @@ test('solo lap opens shops with questions, collects rent and awards stars', asyn
   await finishGame(page)
   const result = page.getByTestId('result')
   await expect(result).toBeVisible()
-  await expect(result.getByRole('article')).toHaveCount(2)
+  await expect(result.getByRole('article')).toHaveCount(1)
   await expect(result.getByTestId('home')).toBeVisible()
   await result.getByTestId('again').click()
   await expect(page.getByTestId('roll')).toBeEnabled()
@@ -157,6 +162,28 @@ test('solo lap opens shops with questions, collects rent and awards stars', asyn
   await expect(page.getByTestId('character-rabbit')).toContainText('上次选择')
   await page.getByTestId('character-rabbit').click()
   await expect(page.getByTestId('character-rabbit')).not.toContainText('上次选择')
+})
+
+test('restores a saved solo game without the old NPC turn or pawn', async ({ page }) => {
+  await start(page, 'easy', 'fox')
+  const saved = await savedGame(page)
+  saved.config.characters = ['fox', 'bear']
+  saved.players[1].character = 'bear'
+  saved.players[1].position = 7
+  saved.owners[4] = 1
+  saved.active = 1
+  saved.phase = 'AI_TURN'
+  saved.turn = 2
+  await page.evaluate(game => localStorage.setItem('little-math.game.v1', JSON.stringify(game)), saved)
+
+  await page.reload()
+  await expect(page.getByTestId('resume')).toBeVisible()
+  await page.getByTestId('resume').click()
+
+  expect(await savedGame(page)).toMatchObject({ active: 0, phase: 'READY', turn: 2, owners: {} })
+  expect((await savedGame(page)).config.characters).toEqual(['fox', 'fox'])
+  await expect(page.getByTestId('player-card-1')).toHaveCount(0)
+  await expect(page.getByTestId('pawn-1')).toHaveCount(0)
 })
 
 test('without speech, a double roll moves once and the same move survives pause and reload', async ({ page }) => {
@@ -189,7 +216,7 @@ test('without speech, a double roll moves once and the same move survives pause 
   await page.getByRole('button', { name: '答案 2' }).click()
   await expect(page.locator('[data-kind="math"]')).toContainText('1 + 1 = 2')
   await page.getByTestId('continue').click()
-  await advanceTo(page, { phase: 'READY', turn: 3 })
+  await advanceTo(page, { phase: 'READY', active: 0, turn: 2 })
   await page.getByTestId('pause').click()
   await page.getByTestId('home').click()
   await page.getByTestId('load').click()

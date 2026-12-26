@@ -16,10 +16,11 @@ function newPlayer(character: Character): Player {
 
 export function createGame(config: GameConfig, seed = Math.random() * SEED_RANGE): GameState {
   const [first, second] = config.characters
+  const secondPlayer = config.mode === 'family' ? second : first
   return {
     version: 1,
-    config: { ...config, characters: [first, second] },
-    players: [newPlayer(first), newPlayer(second)],
+    config: { ...config, characters: [first, secondPlayer] },
+    players: [newPlayer(first), newPlayer(secondPlayer)],
     owners: {},
     active: 0,
     turn: 1,
@@ -37,7 +38,40 @@ export function createGame(config: GameConfig, seed = Math.random() * SEED_RANGE
 }
 
 export function isAI(state: GameState): boolean {
+  // Kept for validating and migrating saves created before solo play removed the NPC.
   return state.config.mode === 'solo' && state.active === 1
+}
+
+export function withoutSoloNpc(game: GameState): GameState {
+  if (game.config.mode !== 'solo') return game
+
+  const character = game.config.characters[0]
+  const players: [Player, Player] = [game.players[0], newPlayer(character)]
+  const owners = Object.fromEntries(Object.entries(game.owners).filter(([, owner]) => owner === 0))
+  const config = { ...game.config, characters: [character, character] as [Character, Character] }
+
+  if (game.active === 1) {
+    if (game.reward?.kind === 'visit' && game.reward.changes[1]?.player === 0) {
+      const income = game.reward.changes[1]
+      players[0] = { ...players[0], coins: income.coinsBefore, stars: income.starsBefore }
+    }
+    return {
+      ...game, config, players, owners, active: 0, phase: 'READY',
+      roll: 0, steps: 0, problem: null, attempts: 0, reward: null,
+    }
+  }
+
+  if (game.reward?.kind === 'visit' && game.reward.changes[1]?.player === 1) {
+    const payment = game.reward.changes[0]
+    const changes: BalanceChange[] = [{
+      player: 0, coinsBefore: payment.coinsBefore, coinsAfter: payment.coinsBefore,
+      starsBefore: payment.starsBefore, starsAfter: payment.starsBefore, overflow: 0,
+    }]
+    players[0] = { ...players[0], coins: payment.coinsBefore, stars: payment.starsBefore }
+    return { ...game, config, players, owners, reward: { kind: 'freeVisit', changes } }
+  }
+
+  return { ...game, config, players, owners }
 }
 
 export function reachedGoal(game: GameState): boolean {
@@ -73,7 +107,7 @@ function finishTurn(game: GameState) {
     return
   }
 
-  game.active = game.active === 0 ? 1 : 0
+  game.active = game.config.mode === 'family' ? (game.active === 0 ? 1 : 0) : 0
   game.turn++
   game.phase = isAI(game) ? 'AI_TURN' : 'READY'
 }

@@ -76,7 +76,7 @@ export function CharacterSelect({ mode, selected, preferred, onPick, onBack }: C
   return (
     <section className="park-screen park-pick" aria-label="角色选择">
       <Back onBack={onBack} />
-      <h1 aria-live="polite">{mode === 'family' ? '请第 ' + (selected.length + 1) + ' 位选角色' : '选一个小伙伴'}</h1>
+      <h1 aria-live="polite">{mode === 'family' ? '请第 ' + (selected.length + 1) + ' 位选角色' : '选一个角色'}</h1>
       <div className="park-characters">
         {CHARACTERS.map(character => {
           const chosen = selected.includes(character)
@@ -160,10 +160,10 @@ function Keepsakes({ game, id }: { game: GameState; id: PlayerId }) {
 export function Result({ game, onAgain, onHome }: ResultProps) {
   return (
     <section className="park-screen park-result" data-testid="result">
-      <h1><img className="park-trophy" src={itemArt.trophy} alt="" />我们都好棒！</h1>
+      <h1><img className="park-trophy" src={itemArt.trophy} alt="" />{game.config.mode === 'family' ? '我们都好棒！' : '闯关成功！'}</h1>
       <div className="park-prizes">
         <Keepsakes game={game} id={0} />
-        <Keepsakes game={game} id={1} />
+        {game.config.mode === 'family' && <Keepsakes game={game} id={1} />}
       </div>
       <div className="park-more">
         <button type="button" className="game-btn cream" data-testid="home" onClick={onHome}>

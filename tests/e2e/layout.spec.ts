@@ -42,7 +42,7 @@ async function checkScreen(page: Page) {
   })).toEqual([])
 }
 
-async function checkBoard(page: Page, positions: [number, number]) {
+async function checkBoard(page: Page, positions: number[]) {
   const board = page.getByTestId('board')
   await expect(board.locator('[data-tile]')).toHaveCount(24)
   await expect.poll(() => board.evaluate((element, expected) => {
@@ -113,12 +113,12 @@ for (const viewport of viewports) {
     await play(page.getByTestId('start'))
     await play(page.getByTestId('character-rabbit'))
     await play(page.getByTestId('difficulty-easy'))
-    await checkBoard(page, [0, 0])
+    await checkBoard(page, [0])
     await play(page.getByTestId('pause'))
     await play(page.getByTestId('resume'))
     await play(page.getByTestId('roll'))
     await expect(page.getByTestId('help')).toBeVisible()
-    await checkBoard(page, [1, 0])
+    await checkBoard(page, [1])
     await play(page.getByTestId('help'))
     const shopAnswer = await page.evaluate(() => JSON.parse(localStorage.getItem('little-math.game.v1')!).problem.answer as number)
     await play(page.getByRole('button', { name: '答案 ' + shopAnswer }))
@@ -130,7 +130,7 @@ for (const viewport of viewports) {
     await play(page.getByTestId('continue'))
     await play(page.getByTestId('roll'))
     await expect(page.locator('[data-answer]')).toHaveCount(3)
-    await checkBoard(page, [2, 1])
+    await checkBoard(page, [2])
     const challenge = await page.evaluate(() => JSON.parse(localStorage.getItem('little-math.game.v1')!).problem as { answer: number; options: number[] })
     const wrong = challenge.options.find(option => option !== challenge.answer)!
     await play(page.getByRole('button', { name: '答案 ' + wrong }))

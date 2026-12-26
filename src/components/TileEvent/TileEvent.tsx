@@ -52,7 +52,7 @@ export function getEventSpeech(game: GameState): string {
       const rest = ai ? '！' : `，还剩${change.coinsAfter}枚金币。`
       return visit + rest + (owner.overflow ? `${host}的钱包装满了，金币变成星星啦！` : '')
     }
-    case 'freeVisit': return `欢迎来到${tile.name}！店主请${who}免费参观！`
+    case 'freeVisit': return `欢迎来到${tile.name}！这里可以免费参观！`
     case 'start': return `${who}走完一圈啦！${gain}`
     case 'rest': return `${ai ? who : '我们'}歇一歇，补充能量！${gain}`
     case 'lucky': return `${who}找到幸运草啦！${gain}`
@@ -133,7 +133,7 @@ function Wallet({ game, reward }: { game: GameState; reward: Reward }) {
   const [change, owner] = reward.changes
   const { coinsBefore, coinsAfter, starsBefore, starsAfter, overflow } = change
   const delta = coinsAfter - coinsBefore
-  if (reward.kind === 'freeVisit') return <p className="tile-note">店主请客啦！</p>
+  if (reward.kind === 'freeVisit') return <p className="tile-note">免费参观，不需要金币。</p>
   if (reward.kind === 'purchase') {
     return (
       <div className="tile-wallet">

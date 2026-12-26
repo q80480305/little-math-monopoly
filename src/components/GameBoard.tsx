@@ -17,7 +17,7 @@ function coords(tile: Tile): CSSProperties {
 
 function Pawn({ game, id }: { game: GameState; id: PlayerId }) {
   const { character, position } = game.players[id]
-  const shared = game.players[1 - id].position === position
+  const shared = game.config.mode === 'family' && game.players[1 - id].position === position
   return <div className="board-pawn" style={coords(BOARD[position])} data-testid={'pawn-' + id}
     data-position={position} data-player={id} data-shared={shared} data-active={game.active === id}
     aria-label={characterNames[character] + '在' + BOARD[position].name}>
@@ -30,7 +30,7 @@ function Pawn({ game, id }: { game: GameState; id: PlayerId }) {
 
 function PlayerCard({ game, id }: { game: GameState; id: PlayerId }) {
   const { character, coins, stars } = game.players[id]
-  return <section className="player-card" data-player={id} data-active={game.active === id}
+  return <section className="player-card" data-player={id} data-testid={'player-card-' + id} data-active={game.active === id}
     aria-label={characterNames[character] + (game.active === id ? '，当前回合' : '')}>
     <img className="player-face" src={characterArt[character]} alt="" />
     <div className="player-details">
@@ -73,7 +73,7 @@ export function GameBoard({ game, muted, onPause, onAudio, onRoll }: BoardProps)
   return <section className="game-room" data-paused={game.paused} aria-label="奇妙乐园棋盘">
     <div className="game-hud">
       <PlayerCard game={game} id={0} />
-      <PlayerCard game={game} id={1} />
+      {game.config.mode === 'family' && <PlayerCard game={game} id={1} />}
       <div className="game-controls">
         <button type="button" className="round-btn" onClick={onAudio} aria-label="声音设置" data-testid="audio-settings">
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
@@ -100,7 +100,8 @@ export function GameBoard({ game, muted, onPause, onAudio, onRoll }: BoardProps)
       })}
       <span className="street street-fruit">水果街</span><span className="street street-animal">动物街</span>
       <span className="street street-fun">游乐街</span><span className="street street-treasure">宝藏街</span>
-      <Pawn game={game} id={0} /><Pawn game={game} id={1} />
+      <Pawn game={game} id={0} />
+      {game.config.mode === 'family' && <Pawn game={game} id={1} />}
       <div className="board-dock">
         <span className="lap-counter" aria-label="圈数进度"><img src={itemArt.flag} alt="" />
           {Math.min(lapProgress, game.config.laps)} / {game.config.laps} 圈</span>
