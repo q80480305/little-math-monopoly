@@ -4,7 +4,7 @@ import { generateProblem } from '../../src/game/math'
 
 test('adventure scenes require a math answer before the child can pass', async ({ page }) => {
   await page.goto('/')
-  const game = createGame({ mode: 'family', difficulty: 'easy', laps: 1, characters: ['rabbit', 'bear'] }, 123)
+  const game = createGame({ mode: 'solo', difficulty: 'easy', laps: 1, characters: ['rabbit', 'rabbit'] }, 123)
   game.phase = 'MATH_CHALLENGE'
   game.players[0].position = 3
   game.roll = 3

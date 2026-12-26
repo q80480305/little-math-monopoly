@@ -1,4 +1,4 @@
-import { isGameState, withoutSoloNpc, type GameState } from './engine'
+import { isGameState, toSoloGame, type GameState } from './engine'
 
 const key = 'little-math.game.v1'
 
@@ -7,7 +7,7 @@ export function loadGame(): GameState | null {
     const saved = localStorage.getItem(key)
     if (!saved) return null
     const game: unknown = JSON.parse(saved)
-    return isGameState(game) ? withoutSoloNpc(game) : null
+    return isGameState(game) ? toSoloGame(game) : null
   } catch {
     return null
   }

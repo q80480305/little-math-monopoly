@@ -8,7 +8,7 @@ import { clearPreferences, defaultPreferences, loadPreferences, savePreferences,
 import { getEventSpeech, TileEvent } from './components/TileEvent/TileEvent'
 import { characterNames, itemArt, scenes } from './game/assets/assetManifest'
 import { audio } from './game/audio'
-import { BOARD, CHARACTERS, createGame, gameReducer, isAI, type Character, type GameAction, type GameCommand, type GameState, type Mode } from './game/engine'
+import { BOARD, createGame, gameReducer, isAI, type Character, type GameAction, type GameCommand, type GameState } from './game/engine'
 import type { Difficulty } from './game/math'
 import { loadGame, saveGame } from './game/storage'
 
@@ -124,7 +124,6 @@ function useTurnClock(game: GameState | null, dispatch: (action: GameAction) => 
 export function App() {
   const [game, dispatch] = useReducer(reducer, null, restore)
   const [screen, setScreen] = useState<Screen>(game ? 'game' : 'home')
-  const [mode, setMode] = useState<Mode>('solo')
   const [selected, setSelected] = useState<Character[]>([])
   const [prefs, setPrefs] = useState(loadPreferences)
   const hasVoice = useSyncExternalStore(listenForVoices, audio.hasVoice)
@@ -172,12 +171,11 @@ export function App() {
     audio.unlock()
   }
 
-  function start(nextMode: Mode) {
+  function start() {
     gesture()
-    setMode(nextMode)
     setSelected([])
     setScreen('characters')
-    speak(nextMode === 'family' ? '欢迎来到奇妙乐园！请第一位选角色。' : '欢迎来到奇妙乐园！挑一个你喜欢的角色。')
+    speak('欢迎来到奇妙乐园！挑一个你喜欢的角色。')
   }
 
   function pick(character: Character) {
@@ -185,26 +183,20 @@ export function App() {
     gesture()
     const choices = [...selected, character]
     setSelected(choices)
-    if (mode === 'family' && choices.length === 1) {
-      speak('你选了' + characterNames[character] + '。请第二位选角色。')
-    } else {
-      setScreen('difficulty')
-      speak('选好了，' + characterNames[character] + '准备出发啦！再选一个数学挑战。')
-    }
+    setScreen('difficulty')
+    speak('选好了，' + characterNames[character] + '准备出发啦！再选一个数学挑战。')
   }
 
   function begin(difficulty: Difficulty) {
     const first = selected[0] ?? prefs.character
-    const second = mode === 'family' ? selected[1] ?? CHARACTERS.find(character => character !== first)! : first
     gesture()
     changePrefs({
       ...prefs,
       character: first,
-      secondCharacter: mode === 'family' ? second : prefs.secondCharacter,
       difficulty,
     })
     setIntro(difficultySpeech[difficulty])
-    dispatch({ type: 'OPEN', game: createGame({ characters: [first, second], mode, difficulty, laps: prefs.laps }) })
+    dispatch({ type: 'OPEN', game: createGame({ characters: [first, first], mode: 'solo', difficulty, laps: prefs.laps }) })
     setScreen('game')
   }
 
@@ -255,9 +247,7 @@ export function App() {
       : BOARD[inGame.players[inGame.active].position].kind === 'rest' ? 'forest' : null)
     : null
   const pause = Boolean(inGame?.paused && !settings)
-  const preferredCharacter = selected.length === 0
-    ? prefs.character ?? game?.config.characters[0]
-    : mode === 'family' ? prefs.secondCharacter ?? game?.config.characters[1] : undefined
+  const preferredCharacter = selected.length === 0 ? prefs.character ?? game?.config.characters[0] : undefined
   // Vite's relative base is correct for asset URLs in markup, while CSS
   // resolves custom-property URLs from the emitted stylesheet directory.
   // Resolve once against the document so a deployed subdirectory keeps the
@@ -269,7 +259,7 @@ export function App() {
       {screen === 'home' && <Home hasSave={Boolean(game && game.phase !== 'GAME_OVER')}
         muted={muted} onStart={start}
         onLoad={() => { gesture(); setScreen('game') }} onSettings={openSettings} />}
-      {screen === 'characters' && <CharacterSelect mode={mode} selected={selected} preferred={preferredCharacter} onPick={pick} onBack={goHome} />}
+      {screen === 'characters' && <CharacterSelect selected={selected} preferred={preferredCharacter} onPick={pick} onBack={goHome} />}
       {screen === 'difficulty' && <DifficultySelect preferred={prefs.difficulty} onPick={begin}
         onBack={() => { gesture(); setSelected([]); setScreen('characters'); speak('再选一次角色吧。') }} />}
       {inGame && finished && <Result game={inGame} onAgain={() => { gesture(); setIntro(''); send({ type: 'RESTART' }) }} onHome={goHome} />}

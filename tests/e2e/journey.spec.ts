@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import type { Character, GameState, Phase, PlayerId } from '../../src/game/engine'
+import type { Character, GameState, Phase } from '../../src/game/engine'
 import type { Difficulty } from '../../src/game/math'
 
 async function savedGame(page: Page): Promise<GameState> {
@@ -10,19 +10,19 @@ async function savedGame(page: Page): Promise<GameState> {
   })
 }
 
-async function start(page: Page, difficulty: Difficulty, first: Character, second?: Character) {
+async function start(page: Page, difficulty: Difficulty, first: Character) {
   // A fixed seed keeps the dice and exercises reproducible through real UI actions.
   await page.addInitScript(() => { Math.random = () => 0 })
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') })
   await page.goto('/')
-  await page.getByTestId(second ? 'family' : 'start').click()
+  await expect(page.getByTestId('family')).toHaveCount(0)
+  await page.getByTestId('start').click()
   await page.getByTestId('character-' + first).click()
-  if (second) await page.getByTestId('character-' + second).click()
   await page.getByTestId('difficulty-' + difficulty).click()
   await expect(page.getByTestId('board').locator('[data-tile]')).toHaveCount(24)
   await expect(page.getByTestId('roll')).toBeEnabled()
   await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'))
-  expect((await savedGame(page)).config).toMatchObject({ difficulty, mode: second ? 'family' : 'solo' })
+  expect((await savedGame(page)).config).toMatchObject({ difficulty, mode: 'solo' })
 }
 
 // Each jump fires pending timers once. Let React commit each hop before advancing again.
@@ -33,10 +33,10 @@ async function advanceTo(page: Page, expected: Partial<GameState>) {
   }, { intervals: [20] }).toMatchObject(expected)
 }
 
-async function rollTo(page: Page, position: number, phase: Phase, active: PlayerId = 0) {
+async function rollTo(page: Page, position: number, phase: Phase) {
   for (let attempt = 0; attempt < 150; attempt++) {
     const state = await savedGame(page)
-    if (state.phase === phase && state.active === active && state.players[active].position === position) return
+    if (state.phase === phase && state.active === 0 && state.players[0].position === position) return
     if (state.phase === 'READY') {
       await page.getByTestId('roll').click()
     } else if (state.phase === 'TILE_EVENT') {
@@ -111,8 +111,7 @@ async function finishGame(page: Page) {
     } else if (game.phase === 'MATH_CHALLENGE' || game.phase === 'SHOP_PURCHASE_CHALLENGE') {
       await page.getByRole('button', { name: '答案 ' + game.problem!.answer }).click()
     } else if (game.phase === 'REWARD') {
-      if (game.active === 1) await page.clock.fastForward(30_000)
-      else await page.getByTestId('continue').click()
+      await page.getByTestId('continue').click()
     } else {
       await page.clock.fastForward(30_000)
     }
@@ -158,10 +157,10 @@ test('solo lap opens shops with questions, collects rent and awards stars', asyn
 
   await page.getByTestId('pause').click()
   await page.getByTestId('home').click()
-  await page.getByTestId('family').click()
+  await page.getByTestId('start').click()
   await expect(page.getByTestId('character-rabbit')).toContainText('上次选择')
   await page.getByTestId('character-rabbit').click()
-  await expect(page.getByTestId('character-rabbit')).not.toContainText('上次选择')
+  await expect(page.getByTestId('difficulty-easy')).toBeVisible()
 })
 
 test('restores a saved solo game without the old NPC turn or pawn', async ({ page }) => {
@@ -182,6 +181,29 @@ test('restores a saved solo game without the old NPC turn or pawn', async ({ pag
 
   expect(await savedGame(page)).toMatchObject({ active: 0, phase: 'READY', turn: 2, owners: {} })
   expect((await savedGame(page)).config.characters).toEqual(['fox', 'fox'])
+  await expect(page.getByTestId('player-card-1')).toHaveCount(0)
+  await expect(page.getByTestId('pawn-1')).toHaveCount(0)
+})
+
+test('converts an old family save to a single-player game', async ({ page }) => {
+  await start(page, 'easy', 'fox')
+  const saved = await savedGame(page)
+  saved.config.mode = 'family'
+  saved.config.characters = ['fox', 'bear']
+  saved.players[1].character = 'bear'
+  saved.players[1].position = 9
+  saved.owners[4] = 1
+  saved.active = 1
+  saved.turn = 8
+  await page.evaluate(game => localStorage.setItem('little-math.game.v1', JSON.stringify(game)), saved)
+
+  await page.reload()
+  await page.getByTestId('resume').click()
+
+  const migrated = await savedGame(page)
+  expect(migrated).toMatchObject({ active: 0, phase: 'READY', turn: 8, owners: {} })
+  expect(migrated.config).toMatchObject({ mode: 'solo', characters: ['fox', 'fox'] })
+  expect(migrated.players[0]).toEqual(saved.players[0])
   await expect(page.getByTestId('player-card-1')).toHaveCount(0)
   await expect(page.getByTestId('pawn-1')).toHaveCount(0)
 })
@@ -227,63 +249,4 @@ test('without speech, a double roll moves once and the same move survives pause 
   await page.getByTestId('restart').click()
   await expect(pawn).toHaveAttribute('data-position', '0')
   expect(await savedGame(page)).toMatchObject({ turn: 1, phase: 'READY', paused: false })
-})
-
-test('family mode waits for both players to roll and keeps their wallets separate', async ({ page }) => {
-  await start(page, 'advanced', 'bear', 'fox')
-  expect((await savedGame(page)).config.characters).toEqual(['bear', 'fox'])
-  await rollTo(page, 2, 'MATH_CHALLENGE')
-  await expect(page.locator('.math-equation')).toHaveText('1 + ? = 2')
-  await page.getByRole('button', { name: '答案 1' }).click()
-  await page.getByTestId('continue').click()
-  await page.clock.runFor(10_000)
-  expect(await savedGame(page)).toMatchObject({ active: 1, phase: 'READY', turn: 2 })
-  await rollTo(page, 4, 'TILE_EVENT', 1)
-  await answerShop(page)
-  await page.getByTestId('continue').click()
-  const game = await savedGame(page)
-  expect(game).toMatchObject({ active: 0, phase: 'READY', turn: 3, owners: { 4: 1 } })
-  expect(game.players.map(player => player.coins)).toEqual([7, 2])
-  await expect(page.getByTestId('roll')).toBeEnabled()
-})
-
-test('family lap counter and results follow the second player across start', async ({ page }) => {
-  await start(page, 'normal', 'fox', 'cat')
-  // Restore the last turn with a two-step roll left for the cat, one space before start.
-  const game = await savedGame(page)
-  game.turn = 12
-  game.active = 1
-  game.players[0].position = 19
-  game.players[1].position = 23
-  game.owners[1] = 1
-  await page.evaluate(save => localStorage.setItem('little-math.game.v1', JSON.stringify(save)), game)
-  await page.reload()
-  await page.getByTestId('resume').click()
-  const progress = page.getByLabel('圈数进度')
-  await expect(progress).toHaveText('0 / 1 圈')
-
-  await rollTo(page, 0, 'REWARD', 1)
-  await expect(page.locator('[data-kind="start"]')).toBeVisible()
-  expect((await savedGame(page)).players.map(player => player.laps)).toEqual([0, 1])
-  await page.getByTestId('continue').click()
-  await expect(progress).toBeVisible()
-  await expect(progress).toHaveText('1 / 1 圈')
-  await advanceTo(page, { phase: 'REWARD', steps: 2 })
-  await expect(page.locator('[data-kind="income"]')).toBeVisible()
-  await page.getByTestId('continue').click()
-
-  const result = page.getByTestId('result')
-  await expect(result).toBeVisible()
-  await expect(result.getByRole('article').filter({ hasText: '小猫' }).locator('dd')).toHaveText(['8', '0', '1', '0'])
-  await page.clock.runFor(400)
-  await result.getByTestId('home').click()
-  await expect(page.getByTestId('start')).toBeVisible()
-  await page.reload()
-  await expect(page.getByTestId('start')).toBeVisible()
-  await expect(page.getByTestId('load')).toBeHidden()
-  expect(await page.evaluate(() => localStorage.getItem('little-math.game.v1'))).toBeNull()
-  await page.getByTestId('family').click()
-  await expect(page.getByTestId('character-fox')).toContainText('上次选择')
-  await page.getByTestId('character-fox').click()
-  await expect(page.getByTestId('character-cat')).toContainText('上次选择')
 })

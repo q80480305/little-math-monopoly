@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flag, Pause, Volume2, VolumeX } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { characterArt, characterNames, itemArt, scenes, shopArt } from '../game/assets/assetManifest'
-import { BOARD, isAI, type GameState, type PlayerId, type Tile } from '../game/engine'
+import { BOARD, type GameState, type PlayerId, type Tile } from '../game/engine'
 import './GameBoard.css'
 
 const tileArt = {
@@ -17,9 +17,8 @@ function coords(tile: Tile): CSSProperties {
 
 function Pawn({ game, id }: { game: GameState; id: PlayerId }) {
   const { character, position } = game.players[id]
-  const shared = game.config.mode === 'family' && game.players[1 - id].position === position
   return <div className="board-pawn" style={coords(BOARD[position])} data-testid={'pawn-' + id}
-    data-position={position} data-player={id} data-shared={shared} data-active={game.active === id}
+    data-position={position} data-player={id} data-active={game.active === id}
     aria-label={characterNames[character] + '在' + BOARD[position].name}>
     <div className="pawn-figure" key={position} data-hop={game.phase === 'MOVING' && game.active === id}>
       <span className="pawn-base" />
@@ -67,13 +66,10 @@ export function GameBoard({ game, muted, onPause, onAudio, onRoll }: BoardProps)
   const rollable = game.phase === 'READY' && !game.paused
   const rolling = game.phase === 'ROLLING_DICE'
   const playerPosition = game.players[game.active].position
-  const lapProgress = game.config.mode === 'family'
-    ? Math.max(...game.players.map(player => player.laps))
-    : game.players[0].laps
+  const lapProgress = game.players[0].laps
   return <section className="game-room" data-paused={game.paused} aria-label="奇妙乐园棋盘">
     <div className="game-hud">
       <PlayerCard game={game} id={0} />
-      {game.config.mode === 'family' && <PlayerCard game={game} id={1} />}
       <div className="game-controls">
         <button type="button" className="round-btn" onClick={onAudio} aria-label="声音设置" data-testid="audio-settings">
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
@@ -101,7 +97,6 @@ export function GameBoard({ game, muted, onPause, onAudio, onRoll }: BoardProps)
       <span className="street street-fruit">水果街</span><span className="street street-animal">动物街</span>
       <span className="street street-fun">游乐街</span><span className="street street-treasure">宝藏街</span>
       <Pawn game={game} id={0} />
-      {game.config.mode === 'family' && <Pawn game={game} id={1} />}
       <div className="board-dock">
         <span className="lap-counter" aria-label="圈数进度"><img src={itemArt.flag} alt="" />
           {Math.min(lapProgress, game.config.laps)} / {game.config.laps} 圈</span>
@@ -111,7 +106,7 @@ export function GameBoard({ game, muted, onPause, onAudio, onRoll }: BoardProps)
           {game.roll > 0 && !rolling ? <span className="shown-die" aria-label={game.roll + ' 点'}>
             {pips[game.roll].map(pip => <i key={pip} style={{ gridArea: Math.ceil(pip / 3) + ' / ' + ((pip - 1) % 3 + 1) }} />)}
           </span> : <img src={itemArt.dice} alt="" draggable={false} />}
-          {isAI(game) ? '伙伴的回合' : game.roll > 0 && !rolling ? game.roll + ' 点' : '掷骰子'}
+          {game.roll > 0 && !rolling ? game.roll + ' 点' : '掷骰子'}
         </button>
       </div>
     </div>

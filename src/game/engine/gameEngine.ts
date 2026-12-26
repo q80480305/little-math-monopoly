@@ -42,13 +42,16 @@ export function isAI(state: GameState): boolean {
   return state.config.mode === 'solo' && state.active === 1
 }
 
-export function withoutSoloNpc(game: GameState): GameState {
-  if (game.config.mode !== 'solo') return game
+export function toSoloGame(game: GameState): GameState {
+  const wasFamilyGame = game.config.mode === 'family'
+  const hasNpcShop = Object.values(game.owners).some(owner => owner === 1)
+  const hasLegacyCharacter = game.config.characters[0] !== game.config.characters[1]
+  if (!wasFamilyGame && game.active === 0 && !hasNpcShop && !hasLegacyCharacter) return game
 
   const character = game.config.characters[0]
   const players: [Player, Player] = [game.players[0], newPlayer(character)]
   const owners = Object.fromEntries(Object.entries(game.owners).filter(([, owner]) => owner === 0))
-  const config = { ...game.config, characters: [character, character] as [Character, Character] }
+  const config = { ...game.config, mode: 'solo' as const, characters: [character, character] as [Character, Character] }
 
   if (game.active === 1) {
     if (game.reward?.kind === 'visit' && game.reward.changes[1]?.player === 0) {
@@ -56,7 +59,8 @@ export function withoutSoloNpc(game: GameState): GameState {
       players[0] = { ...players[0], coins: income.coinsBefore, stars: income.starsBefore }
     }
     return {
-      ...game, config, players, owners, active: 0, phase: 'READY',
+      ...game, config, players, owners, active: 0,
+      phase: game.phase === 'GAME_OVER' && players[0].laps >= game.config.laps ? 'GAME_OVER' : 'READY',
       roll: 0, steps: 0, problem: null, attempts: 0, reward: null,
     }
   }

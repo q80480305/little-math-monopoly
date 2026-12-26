@@ -1,13 +1,13 @@
-import { ArrowLeft, Check, ChevronRight, House, Play, RotateCcw, Settings, UsersRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, House, Play, RotateCcw, Settings, Volume2, VolumeX } from 'lucide-react'
 import { characterArt, characterNames, itemArt, shopArt } from '../../game/assets/assetManifest'
-import { CHARACTERS, getShops, type Character, type GameState, type Mode, type PlayerId } from '../../game/engine'
+import { CHARACTERS, getShops, type Character, type GameState, type PlayerId } from '../../game/engine'
 import type { Difficulty } from '../../game/math'
 import './Screens.css'
 
 interface HomeProps {
   hasSave: boolean
   muted: boolean
-  onStart: (mode: Mode) => void
+  onStart: () => void
   onLoad: () => void
   onSettings: (kind: 'parent' | 'audio') => void
 }
@@ -38,19 +38,16 @@ export function Home({ hasSave, muted, onStart, onLoad, onSettings }: HomeProps)
         ))}
       </div>
       <div className="park-actions">
-        <button type="button" className="game-btn park-start" data-testid="start" onClick={() => onStart('solo')}>
+        <button type="button" className="game-btn park-start" data-testid="start" onClick={onStart}>
           <Play fill="currentColor" aria-hidden="true" />开始游戏
         </button>
-        <div className="park-more">
-          {hasSave && (
+        {hasSave && (
+          <div className="park-more">
             <button type="button" className="game-btn green" data-testid="load" onClick={onLoad}>
               <RotateCcw aria-hidden="true" />继续游戏
             </button>
-          )}
-          <button type="button" className="game-btn cream" data-testid="family" onClick={() => onStart('family')}>
-            <UsersRound aria-hidden="true" />亲子模式
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -65,18 +62,17 @@ function Back({ onBack }: { onBack: () => void }) {
 }
 
 interface CharacterProps {
-  mode: Mode
   selected: Character[]
   preferred?: Character
   onPick: (character: Character) => void
   onBack: () => void
 }
 
-export function CharacterSelect({ mode, selected, preferred, onPick, onBack }: CharacterProps) {
+export function CharacterSelect({ selected, preferred, onPick, onBack }: CharacterProps) {
   return (
     <section className="park-screen park-pick" aria-label="角色选择">
       <Back onBack={onBack} />
-      <h1 aria-live="polite">{mode === 'family' ? '请第 ' + (selected.length + 1) + ' 位选角色' : '选一个角色'}</h1>
+      <h1 aria-live="polite">选一个角色</h1>
       <div className="park-characters">
         {CHARACTERS.map(character => {
           const chosen = selected.includes(character)
@@ -160,10 +156,9 @@ function Keepsakes({ game, id }: { game: GameState; id: PlayerId }) {
 export function Result({ game, onAgain, onHome }: ResultProps) {
   return (
     <section className="park-screen park-result" data-testid="result">
-      <h1><img className="park-trophy" src={itemArt.trophy} alt="" />{game.config.mode === 'family' ? '我们都好棒！' : '闯关成功！'}</h1>
+      <h1><img className="park-trophy" src={itemArt.trophy} alt="" />闯关成功！</h1>
       <div className="park-prizes">
         <Keepsakes game={game} id={0} />
-        {game.config.mode === 'family' && <Keepsakes game={game} id={1} />}
       </div>
       <div className="park-more">
         <button type="button" className="game-btn cream" data-testid="home" onClick={onHome}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BOARD, createGame, gameReducer, getShops, isAI, isGameState, withoutSoloNpc,
+  BOARD, createGame, gameReducer, getShops, isAI, isGameState, toSoloGame,
   type GameCommand, type GameConfig, type GameState, type PlayerId,
 } from '../../src/game/engine'
 
@@ -238,18 +238,6 @@ describe('shops and rewards', () => {
 })
 
 describe('park crossings', () => {
-  it('ends family games when either player reaches the configured lap and reports that progress', () => {
-    const game = fresh({ mode: 'family', laps: 2 })
-    game.players[0].laps = 1
-    game.players[1].laps = 2
-    game.active = 1
-    game.phase = 'REWARD'
-    game.reward = { kind: 'rest', changes: [] }
-    const finished = play(game, { type: 'CONTINUE' })
-    expect(finished.phase).toBe('GAME_OVER')
-    expect(finished.players[1].laps).toBe(2)
-  })
-
   it.each(['easy', 'normal', 'advanced'] as const)('offers repeated math practice across the lap on %s', difficulty => {
     // The route skips normal math stops and crosses both parks mid-roll.
     const rolls = difficulty === 'easy' ? [3, 3, 3, 3, 1, 3, 3, 3, 2] : [6, 6, 6, 6]
@@ -330,16 +318,6 @@ describe('park crossings', () => {
     expect(destination.phase).toBe('TILE_EVENT')
     expect(destination.players[0].position).toBe(1)
     expect(play(destination, { type: 'SKIP' }).phase).toBe('GAME_OVER')
-  })
-
-  it('uses each family player’s own progress', () => {
-    const family = fresh({ mode: 'family' })
-    family.active = 1
-    family.players[0].solved = 3
-    family.players[1].position = 20
-    family.phase = 'MOVING'
-    family.roll = 2
-    expect(advance(family, 2).phase).toBe('MATH_CHALLENGE')
   })
 
   it('settles the final park hop once and gives a star instead when the checkpoint is met', () => {
@@ -429,7 +407,7 @@ describe('turns, laps and controls', () => {
     expect(visiting.reward?.kind).toBe('visit')
     expect(isGameState(visiting)).toBe(true)
 
-    const migrated = withoutSoloNpc(visiting)
+    const migrated = toSoloGame(visiting)
     expect(migrated).toMatchObject({ active: 0, phase: 'READY', turn: visiting.turn })
     expect(migrated.config.characters).toEqual(['rabbit', 'rabbit'])
     expect(migrated.players[0]).toMatchObject({ coins: 5, stars: 0 })
@@ -450,35 +428,36 @@ describe('turns, laps and controls', () => {
     oldGame.roll = 1
     const visiting = advance(oldGame, 2)
     expect(visiting.reward?.kind).toBe('visit')
-    const migrated = withoutSoloNpc(visiting)
+    const migrated = toSoloGame(visiting)
     expect(migrated.reward).toMatchObject({ kind: 'freeVisit' })
     expect(migrated.players[0]).toMatchObject({ coins: 5, stars: 0 })
     expect(migrated.owners).toEqual({})
     expect(isGameState(migrated)).toBe(true)
   })
 
-  it('lets the second family player finish the round after the first reaches the goal', () => {
-    const first = visit(0)
-    first.config.mode = 'family'
-    const second = proceed(first)
-    expect(second).toMatchObject({ active: 1, phase: 'READY' })
-    expect(isAI(second)).toBe(false)
-    const rolled = play(second, { type: 'ROLL' })
-    rolled.players[1].position = 6 - rolled.roll
-    let moving = advance(rolled)
-    for (let i = 0; i < rolled.roll; i++) moving = advance(moving)
-    const result = proceed(advance(moving))
-    expect(result.phase).toBe('GAME_OVER')
-    expect(result.players[1]).toMatchObject({ laps: 0, position: 6, coins: 8 })
+  it('converts legacy family saves to the first player’s solo game', () => {
+    const oldGame = fresh({ mode: 'family', characters: ['fox', 'bear'] })
+    oldGame.players[0].position = 7
+    oldGame.players[0].coins = 8
+    oldGame.players[1].position = 12
+    oldGame.owners[4] = 1
+    oldGame.active = 1
+    oldGame.turn = 9
+
+    const migrated = toSoloGame(oldGame)
+    expect(migrated).toMatchObject({ active: 0, phase: 'READY', turn: 9, owners: {} })
+    expect(migrated.config).toMatchObject({ mode: 'solo', characters: ['fox', 'fox'] })
+    expect(migrated.players[0]).toMatchObject({ character: 'fox', position: 7, coins: 8 })
+    expect(migrated.players[1]).toMatchObject({ character: 'fox', position: 0, coins: 5 })
+    expect(isGameState(migrated)).toBe(true)
   })
+
 })
 
 describe('pause, restart and saved progress', () => {
   it.each([
     { mode: 'solo', difficulty: 'easy', laps: 1 },
     { mode: 'solo', difficulty: 'normal', laps: 3 },
-    { mode: 'family', difficulty: 'advanced', laps: 2 },
-    { mode: 'family', difficulty: 'easy', laps: 3 },
   ] as const)('plays a full $mode game on $difficulty for $laps lap(s) through JSON snapshots', settings => {
     let game = fresh(settings, 88)
     for (let count = 0; count < 1500 && game.phase !== 'GAME_OVER'; count++) {
@@ -492,8 +471,7 @@ describe('pause, restart and saved progress', () => {
     }
     expect(game.phase).toBe('GAME_OVER')
     expect(isGameState(game)).toBe(true)
-    if (settings.mode === 'solo') expect(game.players[0].laps).toBe(settings.laps)
-    else expect(Math.max(...game.players.map(player => player.laps))).toBe(settings.laps)
+    expect(game.players[0].laps).toBe(settings.laps)
   })
 
   it('invalidates pending ticks across pause, resume and restart', () => {
