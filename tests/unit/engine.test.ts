@@ -205,6 +205,20 @@ describe('shops and rewards', () => {
     expect(solve(correct)).toBe(correct)
     expect(proceed(correct)).toMatchObject({ problem: null, attempts: 0 })
   })
+
+  it('counts an AI math answer once without advancing the child’s question sequence', () => {
+    const ai = proceed(solve(visit(2)))
+    const moving = advance({ ...advance(ai), roll: 2 }, 3)
+    const landed = advance(moving)
+    expect(landed).toMatchObject({ phase: 'REWARD', problem: null, reward: { kind: 'math' } })
+    expect(landed.players[1]).toMatchObject({ position: 2, coins: 7, solved: 1 })
+    expect(gameReducer(landed, { type: 'ADVANCE', revision: moving.revision })).toBe(landed)
+
+    const settled = advance(landed)
+    expect(settled).toMatchObject({ active: 0, phase: 'READY', seed: moving.seed, recentKeys: ai.recentKeys })
+    expect(settled.players[1]).toMatchObject({ coins: 7, solved: 1 })
+    expect(settled.players[0]).toEqual(ai.players[0])
+  })
 })
 
 describe('park crossings', () => {

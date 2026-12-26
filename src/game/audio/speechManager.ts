@@ -42,7 +42,7 @@ function awaitFirstVoice(phrase: string, volume: number): Promise<void> {
   let synth: SpeechSynthesis
   try {
     synth = window.speechSynthesis
-    if (!window.SpeechSynthesisUtterance || !synth?.addEventListener || synth.getVoices().length) return Promise.resolve()
+    if (!window.SpeechSynthesisUtterance || !synth?.addEventListener || mandarinVoice()) return Promise.resolve()
   } catch {
     return Promise.resolve()
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AudioLines, BellRing, Check, Flag, Headphones, LockKeyhole, Play, Settings as Gear, Shapes, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { AudioLines, BellRing, Check, Flag, Headphones, LockKeyhole, Music2, Play, Settings as Gear, Shapes, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { audio } from '../../game/audio'
 import { defaultPreferences, type Preferences } from './preferences'
 import './Settings.css'
@@ -23,12 +23,13 @@ const levels = [
 
 const channels = [
   ['voice', '语音', AudioLines],
+  ['music', '音乐', Music2],
   ['effects', '音效', BellRing],
 ] as const
 
 function AudioControls({ kind, prefs, hasVoice, onChange }: Pick<SettingsProps, 'kind' | 'prefs' | 'hasVoice' | 'onChange'>) {
   const audibleVolume = prefs.volume || prefs.volumeBeforeMute || defaultPreferences.volume
-  const muted = !prefs.volume || (!prefs.voice && !prefs.effects)
+  const muted = !prefs.volume || (!prefs.voice && !prefs.effects && !prefs.music)
   const percent = Math.round(prefs.volume * 100) + '%'
 
   function changeVolume(volume: number) {
@@ -37,7 +38,7 @@ function AudioControls({ kind, prefs, hasVoice, onChange }: Pick<SettingsProps, 
 
   function toggleMute() {
     if (!muted) return changeVolume(0)
-    const channelsOff = !prefs.voice && !prefs.effects
+    const channelsOff = !prefs.voice && !prefs.effects && !prefs.music
     onChange({
       ...prefs,
       volume: audibleVolume,
@@ -77,7 +78,7 @@ function AudioControls({ kind, prefs, hasVoice, onChange }: Pick<SettingsProps, 
       {prefs.voice && !hasVoice && <p role="status">设备暂时没有普通话语音，可看图玩游戏。</p>}
       {kind === 'audio' && (
         <button type="button" className="game-btn" data-testid="settings-sample"
-          disabled={muted || (!prefs.effects && !hasVoice)} onClick={playSample}>
+          disabled={muted || (!prefs.effects && !prefs.music && !hasVoice)} onClick={playSample}>
           <Play fill="currentColor" aria-hidden="true" />试听一下
         </button>
       )}

@@ -28,6 +28,8 @@ test('parent choices survive refresh and only a verified reset clears the game',
   await page.getByTestId('settings-difficulty-normal').click()
   await page.getByTestId('settings-laps-2').click()
   await page.getByTestId('settings-voice').click()
+  await expect(page.getByTestId('settings-music')).toBeChecked()
+  await page.getByTestId('settings-music').click()
   await page.getByTestId('settings-volume').fill('0.35')
   await page.getByTestId('settings-close').click()
   await page.reload()
@@ -36,6 +38,7 @@ test('parent choices survive refresh and only a verified reset clears the game',
   await expect(page.getByTestId('settings-difficulty-normal')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('settings-laps-2')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('settings-voice')).not.toBeChecked()
+  await expect(page.getByTestId('settings-music')).not.toBeChecked()
   await expect(page.getByTestId('settings-volume')).toHaveValue('0.35')
   await page.getByTestId('settings-close').click()
   await start(page)
@@ -70,6 +73,7 @@ test('parent choices survive refresh and only a verified reset clears the game',
   await expect(page.getByTestId('settings-difficulty-easy')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('settings-laps-1')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('settings-voice')).toBeChecked()
+  await expect(page.getByTestId('settings-music')).toBeChecked()
   await expect(page.getByTestId('settings-volume')).toHaveValue('0.8')
 })
 
@@ -128,6 +132,7 @@ test('mute, preview and in-game replay use the selected Mandarin voice and volum
   await page.getByTestId('audio-settings').click()
   await expect.poll(async () => (await saved(page)).game?.paused).toBe(true)
   await page.getByTestId('settings-voice').click()
+  await page.getByTestId('settings-music').click()
   await expect(sample).toBeDisabled()
   const silent = await phrases()
   await page.getByTestId('settings-close').click()
@@ -151,6 +156,24 @@ test('mute, preview and in-game replay use the selected Mandarin voice and volum
   expect((await saved(page)).game).toMatchObject({ paused: false, problem: original?.problem, players: original?.players })
 })
 
+test('music can play on its own and remains independent when unmuted', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('audio-settings').click()
+  await page.getByTestId('settings-voice').click()
+  await page.getByTestId('settings-effects').click()
+  await expect(page.getByTestId('settings-music')).toBeChecked()
+  await expect(page.getByTestId('settings-sample')).toBeEnabled()
+
+  const mute = page.getByTestId('settings-mute')
+  await mute.click()
+  await expect(page.getByTestId('settings-volume')).toHaveValue('0')
+  await mute.click()
+  await expect(page.getByTestId('settings-volume')).toHaveValue('0.8')
+  await expect(page.getByTestId('settings-voice')).not.toBeChecked()
+  await expect(page.getByTestId('settings-effects')).not.toBeChecked()
+  await expect(page.getByTestId('settings-music')).toBeChecked()
+})
+
 test('a blocked speech service still allows sound effects and a playable board', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', {
@@ -162,6 +185,7 @@ test('a blocked speech service still allows sound effects and a playable board',
   await expect(page.getByRole('status')).toContainText('普通话')
   await page.getByTestId('settings-sample').click()
   await page.getByTestId('settings-effects').click()
+  await page.getByTestId('settings-music').click()
   await expect(page.getByTestId('settings-sample')).toBeDisabled()
   await page.getByTestId('settings-volume').fill('0.35')
   await page.getByTestId('settings-mute').click()
@@ -172,6 +196,7 @@ test('a blocked speech service still allows sound effects and a playable board',
   await page.getByTestId('settings-mute').click()
   await expect(page.getByTestId('settings-volume')).toHaveValue('0.35')
   await expect(page.getByTestId('settings-effects')).not.toBeChecked()
+  await expect(page.getByTestId('settings-music')).not.toBeChecked()
   await page.getByTestId('settings-close').click()
   await start(page)
   await page.getByTestId('roll').click()

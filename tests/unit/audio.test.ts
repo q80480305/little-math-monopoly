@@ -41,7 +41,7 @@ describe('Mandarin guidance', () => {
     synth.getVoices.mockReturnValue([
       english, { ...mandarin, lang: 'zh-TW' }, { ...mandarin, localService: false }, mandarin,
     ])
-    audio.configure({ voice: true, effects: false, volume: 0.45 })
+    audio.configure({ voice: true, effects: false, music: false, volume: 0.45 })
     expect(audio.hasVoice()).toBe(true)
     await audio.speak('开始')
     expect(synth.speak).not.toHaveBeenCalled()
@@ -97,13 +97,13 @@ describe('Mandarin guidance', () => {
   it('cancels immediately on mute and applies the new volume on replay', async () => {
     audio.unlock()
     const phrase = audio.speak('轮到你啦')
-    audio.configure({ voice: false, effects: true, volume: 0.4 })
+    audio.configure({ voice: false, effects: true, music: false, volume: 0.4 })
     await phrase
     await audio.speak('轮到你啦')
-    audio.configure({ voice: true, effects: true, volume: 0 })
+    audio.configure({ voice: true, effects: true, music: false, volume: 0 })
     await audio.speak('轮到你啦')
     expect(synth.speak).toHaveBeenCalledOnce()
-    audio.configure({ voice: true, effects: true, volume: 2 })
+    audio.configure({ voice: true, effects: true, music: false, volume: 2 })
     const replay = audio.speak('轮到你啦')
     expect(synth.speak.mock.calls[1][0].volume).toBe(1)
     synth.speak.mock.calls[1][0].onend!()
@@ -136,6 +136,23 @@ describe('Mandarin guidance', () => {
     expect(done).not.toHaveBeenCalled()
     synth.speak.mock.calls[0][0].onend!()
     await choice
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('keeps the first prompt pending when English loads before Mandarin', async () => {
+    const speechSynthesis = Object.assign(new EventTarget(), synth)
+    vi.stubGlobal('window', { speechSynthesis, SpeechSynthesisUtterance: Utterance })
+    synth.getVoices.mockReturnValue([english])
+    audio.unlock()
+    const prompt = audio.speak('欢迎来到奇妙乐园')
+
+    expect(synth.speak).not.toHaveBeenCalled()
+    synth.getVoices.mockReturnValue([english, mandarin])
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'))
+    expect(synth.speak).toHaveBeenCalledOnce()
+    expect(synth.speak.mock.calls[0][0]).toMatchObject({ text: '欢迎来到奇妙乐园', voice: mandarin })
+    synth.speak.mock.calls[0][0].onend!()
+    await prompt
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -201,6 +218,7 @@ function mockAudioOutput() {
 
 it('plays a pending tap when Web Audio resumes and discards muted or outdated effects', async () => {
   const { context, start } = mockAudioOutput()
+  audio.configure({ voice: false, effects: true, music: false, volume: 1 })
   context.state = 'suspended'
   audio.unlock()
   audio.play('tap')
@@ -220,7 +238,7 @@ it('plays a pending tap when Web Audio resumes and discards muted or outdated ef
   context.state = 'suspended'
   audio.unlock()
   audio.play('coin')
-  audio.configure({ voice: false, effects: false, volume: 1 })
+  audio.configure({ voice: false, effects: false, music: false, volume: 1 })
   context.state = 'running'
   await Promise.resolve()
   expect(start).toHaveBeenCalledOnce()
@@ -228,7 +246,7 @@ it('plays a pending tap when Web Audio resumes and discards muted or outdated ef
 
 it('uses one Web Audio output and controls effects independently from speech', () => {
   const { AudioContext, createGain, start, stop } = mockAudioOutput()
-  audio.configure({ voice: false, effects: true, volume: 0.7 })
+  audio.configure({ voice: false, effects: true, music: false, volume: 0.7 })
   audio.play('tap')
   expect(AudioContext).not.toHaveBeenCalled()
   audio.unlock()
@@ -236,16 +254,38 @@ it('uses one Web Audio output and controls effects independently from speech', (
   expect(AudioContext).toHaveBeenCalledOnce()
   const master = createGain.mock.results[0].value
   expect(master.gain.value).toBe(0.7)
-  for (const sound of ['tap', 'step', 'roll', 'coin', 'correct', 'hint', 'win', 'chest'] as const) {
+  for (const sound of ['tap', 'step', 'roll', 'coin', 'correct', 'hint', 'win', 'chest', 'purchase', 'visit', 'wrong', 'star', 'rest'] as const) {
     start.mockClear()
     stop.mockClear()
     audio.play(sound)
     expect(start).toHaveBeenCalled()
     expect(stop.mock.calls).toHaveLength(start.mock.calls.length)
   }
-  audio.configure({ voice: true, effects: false, volume: 0.7 })
+  audio.configure({ voice: true, effects: false, music: false, volume: 0.7 })
   expect(master.gain.value).toBe(0)
   start.mockClear()
   audio.play('tap')
   expect(start).not.toHaveBeenCalled()
+})
+
+it('plays a quiet loop only when music is enabled and stops scheduled notes when disabled', () => {
+  const { AudioContext, createGain, start, stop } = mockAudioOutput()
+  audio.configure({ voice: false, effects: false, music: true, volume: 0.6 })
+  audio.unlock()
+
+  expect(AudioContext).toHaveBeenCalledOnce()
+  expect(createGain.mock.calls.length).toBeGreaterThan(2)
+  const effects = createGain.mock.results[0].value
+  const music = createGain.mock.results[1].value
+  expect(effects.gain.value).toBe(0)
+  expect(music.gain.value).toBeCloseTo(0.18)
+  expect(start.mock.calls.length).toBeGreaterThan(40)
+
+  const scheduledNotes = start.mock.calls.length
+  const scheduledStops = stop.mock.calls.length
+  audio.configure({ voice: false, effects: false, music: false, volume: 0.6 })
+  expect(music.gain.value).toBe(0)
+  expect(stop.mock.calls.length).toBeGreaterThan(scheduledStops)
+  vi.advanceTimersByTime(25_000)
+  expect(start).toHaveBeenCalledTimes(scheduledNotes)
 })

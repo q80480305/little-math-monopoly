@@ -16,18 +16,30 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('game preferences', () => {
-  it('starts a new player with sound, the beginner course and a single lap', () => {
-    expect(loadPreferences()).toEqual({
-      character: 'rabbit', difficulty: 'easy', laps: 1, voice: true, effects: true, volume: 0.8,
+  it('starts with sound, the beginner course, one lap and no characters selected', () => {
+    expect(loadPreferences()).toStrictEqual({
+      difficulty: 'easy', laps: 1, voice: true, effects: true, music: true, volume: 0.8,
     })
     expect(loadPreferences()).not.toBe(defaultPreferences)
   })
 
   it.each([0, 0.35, 1])('restores all switches and choices at volume %s', volume => {
-    const prefs: Preferences = { voice: false, effects: false, volume, character: 'fox', difficulty: 'advanced', laps: 3 }
+    const prefs: Preferences = {
+      voice: false, effects: false, music: false, volume, character: 'fox', secondCharacter: 'cat', difficulty: 'advanced', laps: 3,
+    }
     expect(savePreferences(prefs)).toBe(true)
     expect(stored.has(key)).toBe(true)
     expect(loadPreferences()).toEqual(prefs)
+  })
+
+  it('keeps a rabbit selected in an older single-character save', () => {
+    stored.set(key, JSON.stringify({ character: 'rabbit' }))
+    expect(loadPreferences()).toStrictEqual({ ...defaultPreferences, character: 'rabbit' })
+  })
+
+  it.each(['fox', 'owl', null, 1])('ignores a duplicate or invalid second character (%s)', secondCharacter => {
+    stored.set(key, JSON.stringify({ character: 'fox', secondCharacter }))
+    expect(loadPreferences()).toStrictEqual({ ...defaultPreferences, character: 'fox' })
   })
 
   it('remembers an audible volume only while muted', () => {

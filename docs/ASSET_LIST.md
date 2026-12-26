@@ -23,7 +23,7 @@
 ## 声音
 
 - 浏览器通过 Web Speech API 朗读回合提示、步数、题目和讲解，优先选用普通话语音。设备缺少可用语音时，游戏继续显示文字与图示。语音选择和语速见 [speechManager.ts](../src/game/audio/speechManager.ts)，题目用词与量词见 [mathLanguage.ts](../src/game/math/mathLanguage.ts)。
-- 点击、掷骰、走步、金币、答对、提示、通关和开箱共 8 种音效由 Web Audio API 实时合成。音高、时长和波形见 [soundManager.ts](../src/game/audio/soundManager.ts)。
+- 背景旋律与和弦伴奏由 Web Audio API 实时合成，可单独开关。乐句见 [backgroundMusic.ts](../src/game/audio/backgroundMusic.ts)。点击、掷骰、走步、金币、答对、提示、通关、开箱、购买、做客、答错、星星和休息共 13 种音效同样实时合成，见 [soundManager.ts](../src/game/audio/soundManager.ts)。
 
 ## 字体与界面图标
 

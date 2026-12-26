@@ -1,31 +1,65 @@
-export type Sound = 'tap' | 'roll' | 'step' | 'coin' | 'correct' | 'hint' | 'win' | 'chest'
+import { startBackgroundMusic } from './backgroundMusic'
+
+export type Sound =
+  | 'tap' | 'roll' | 'step' | 'coin' | 'correct' | 'hint'
+  | 'win' | 'chest' | 'purchase' | 'visit' | 'wrong' | 'star' | 'rest'
 
 interface AudioOutput {
   context: AudioContext
   master: GainNode
+  music: GainNode
   pending?: { sound: Sound; requestedAt: number }
 }
 
 let output: AudioOutput | undefined
+let effectVolume = 0.8
+let musicVolume = 0.8
+let stopMusic: (() => void) | undefined
 
 export function setEffectVolume(volume: number): void {
+  effectVolume = volume
   if (!output) return
   output.master.gain.value = volume
   if (!volume) output.pending = undefined
 }
 
-export function unlockEffects(volume: number): void {
-  if (!volume || typeof window === 'undefined') return
+export function setMusicVolume(volume: number): void {
+  musicVolume = volume
+  if (!output) return
+  output.music.gain.value = volume * 0.3
+  if (!volume) {
+    stopMusic?.()
+    stopMusic = undefined
+  } else if (output.context.state === 'running') {
+    startMusic()
+  }
+}
+
+function startMusic(): void {
+  if (!output || !musicVolume || stopMusic) return
+  stopMusic = startBackgroundMusic(output.context, output.music)
+}
+
+export function unlockAudio(): void {
+  if ((!effectVolume && !musicVolume) || typeof window === 'undefined') return
   try {
+    if (output?.context.state === 'closed') {
+      stopMusic?.()
+      stopMusic = undefined
+      output = undefined
+    }
     if (!output || output.context.state === 'closed') {
       const browser = window as Window & { webkitAudioContext?: typeof AudioContext }
       const Context = window.AudioContext ?? browser.webkitAudioContext
       if (!Context) return
       const context = new Context()
       const master = context.createGain()
-      master.gain.value = volume
+      master.gain.value = effectVolume
       master.connect(context.destination)
-      output = { context, master }
+      const music = context.createGain()
+      music.gain.value = musicVolume * 0.3
+      music.connect(context.destination)
+      output = { context, master, music }
     }
     if (output.context.state !== 'running') {
       // On WebKit the first tap can arrive before the context has resumed.
@@ -36,8 +70,11 @@ export function unlockEffects(volume: number): void {
         if (session !== output || session.context.state !== 'running') return
         const pending = session.pending
         session.pending = undefined
+        startMusic()
         if (pending && performance.now() - pending.requestedAt < 500) playEffect(pending.sound, session.master.gain.value)
       }).catch(() => { /* Retry on the next gesture. */ })
+    } else {
+      startMusic()
     }
   } catch {
     // Audio output can be unavailable even when the constructor exists.
@@ -46,7 +83,7 @@ export function unlockEffects(volume: number): void {
 
 export function playEffect(sound: Sound, volume: number): void {
   if (!volume) return
-  if (!output || output.context.state === 'closed') unlockEffects(volume)
+  if (!output || output.context.state === 'closed') unlockAudio()
   if (!output) return
   if (output.context.state !== 'running') {
     output.pending = { sound, requestedAt: performance.now() }
@@ -107,6 +144,28 @@ export function playEffect(sound: Sound, volume: number): void {
       case 'chest':
         chirp(0, 0.135, 220, 85, 0.25, 'triangle')
         chirp(0.1, 0.44, 530, 1490, 0.14)
+        break
+      case 'purchase':
+        chirp(0, 0.11, 690, 940, 0.12)
+        chirp(0.08, 0.16, 880, 1220, 0.11)
+        chirp(0.17, 0.22, 1040, 1570, 0.1)
+        break
+      case 'visit':
+        chirp(0, 0.18, 540, 760, 0.1)
+        chirp(0.13, 0.24, 720, 980, 0.085)
+        break
+      case 'wrong':
+        chirp(0, 0.16, 410, 330, 0.1, 'sine')
+        chirp(0.12, 0.2, 350, 290, 0.075, 'sine')
+        break
+      case 'star':
+        chirp(0, 0.15, 740, 980, 0.1)
+        chirp(0.09, 0.2, 990, 1320, 0.085)
+        chirp(0.18, 0.28, 1320, 1760, 0.065)
+        break
+      case 'rest':
+        chirp(0, 0.32, 510, 430, 0.08, 'sine')
+        chirp(0.18, 0.42, 390, 330, 0.065, 'sine')
         break
     }
   } catch {

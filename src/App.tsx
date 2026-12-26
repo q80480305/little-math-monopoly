@@ -90,13 +90,17 @@ function useTurnClock(game: GameState | null, dispatch: (action: GameAction) => 
         speak(getEventSpeech(game))
         break
       case 'MATH_CHALLENGE':
-        if (game.attempts) audio.play('hint')
+        if (game.attempts) audio.play('wrong')
         speak(game.attempts ? game.problem!.hint : game.problem!.speech)
         break
       case 'REWARD':
         if (game.reward?.kind === 'treasure') audio.play('chest')
+        else if (game.reward?.kind === 'purchase') audio.play('purchase')
+        else if (game.reward?.kind === 'park') audio.play('star')
+        else if (game.reward?.kind === 'rest') audio.play('rest')
         else if (game.reward?.kind === 'math' || game.reward?.kind === 'help') audio.play('correct')
-        else if (game.reward?.kind !== 'freeVisit') audio.play('coin')
+        else if (game.reward?.kind === 'visit' || game.reward?.kind === 'freeVisit') audio.play('visit')
+        else audio.play('coin')
         if (ai) {
           const minimumEnd = performance.now() + (reduced ? 450 : 1350)
           void audio.speak(getEventSpeech(game)).then(() => next(Math.max(0, minimumEnd - performance.now())))
@@ -123,7 +127,7 @@ export function App() {
   const [prefs, setPrefs] = useState(loadPreferences)
   const hasVoice = useSyncExternalStore(listenForVoices, audio.hasVoice)
   const voiceAvailable = hasVoice && prefs.voice && prefs.volume > 0
-  const muted = !prefs.volume || (!prefs.voice && !prefs.effects)
+  const muted = !prefs.volume || (!prefs.voice && !prefs.effects && !prefs.music)
   const [settings, setSettings] = useState<SettingsKind | null>(null)
   const [pausedForAudio, setPausedForAudio] = useState(false)
   const [intro, setIntro] = useState('')
@@ -163,6 +167,7 @@ export function App() {
     setPrefs(updated)
     savePreferences(updated)
     audio.configure(updated)
+    audio.unlock()
   }
 
   function start(nextMode: Mode) {
@@ -266,7 +271,8 @@ export function App() {
       <div className="park-dialog" role="dialog" aria-label="数学挑战">
         <MathChallenge key={challenge.key} problem={challenge} attempts={game!.attempts} voiceAvailable={voiceAvailable}
           onAnswer={answer => { gesture(); send({ type: 'ANSWER', answer }) }}
-          onReplay={() => { audio.unlock(); speak(challenge.speech) }} onHint={() => { audio.unlock(); speak(challenge.hint) }} />
+          onReplay={() => { audio.unlock(); speak(challenge.speech) }}
+          onHint={() => { audio.unlock(); audio.play('hint'); speak(challenge.hint) }} />
       </div>
     </div>}
     {pause && <div className="park-overlay" role="presentation">

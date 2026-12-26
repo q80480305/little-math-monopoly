@@ -105,6 +105,13 @@ function challenge(game: GameState) {
   game.phase = 'MATH_CHALLENGE'
 }
 
+function rewardCorrectAnswer(game: GameState) {
+  const player = game.players[game.active]
+  player.solved++
+  if (BOARD[player.position].kind === 'shop') reward(game, 'help', 3)
+  else reward(game, 'math', 2)
+}
+
 function purchase(game: GameState, shop: ShopTile) {
   game.owners = { ...game.owners, [shop.index]: game.active }
   reward(game, 'purchase', -shop.price)
@@ -139,7 +146,7 @@ function land(game: GameState) {
   switch (tile.kind) {
     case 'start': return reward(game, 'start', 2)
     case 'shop': return visitShop(game, tile)
-    case 'math': return isAI(game) ? reward(game, 'math', 2) : challenge(game)
+    case 'math': return isAI(game) ? rewardCorrectAnswer(game) : challenge(game)
     case 'lucky': return reward(game, 'lucky', random(game) < 0.5 ? 1 : 2)
     case 'treasure': return reward(game, 'treasure', 3)
     case 'park': return reward(game, 'park', 0, 1)
@@ -190,10 +197,7 @@ function checkAnswer(game: GameState, answer: number): boolean {
     return true
   }
 
-  const player = game.players[game.active]
-  player.solved++
-  if (BOARD[player.position].kind === 'shop') reward(game, 'help', 3)
-  else reward(game, 'math', 2)
+  rewardCorrectAnswer(game)
   return true
 }
 

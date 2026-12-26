@@ -186,11 +186,14 @@
   .settings-options, .settings-channels { gap: 7px; }
   .settings-options button { font-size: 18px; }
   .settings-channels button { font-size: 17px; gap: 6px; }
+  .settings-channels .settings-track { width: 42px; }
   .settings-volume { gap: 8px; }
 }
 
 @media (max-width: 340px) {
   .settings-channels button > svg { display: none; }
+  .settings-channels button { font-size: 15px; gap: 4px; }
+  .settings-channels .settings-track { width: 38px; }
   .settings-panel small { font-size: 12px; }
   .settings-actions .game-btn { font-size: 17px; }
 }
