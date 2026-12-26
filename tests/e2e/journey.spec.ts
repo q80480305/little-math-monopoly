@@ -79,6 +79,15 @@ async function retryProblem(page: Page, equation: string, answer: number) {
   expect(player.solved).toBe(original.players[0].solved + 1)
 }
 
+async function answerShop(page: Page) {
+  await page.getByTestId('help').click()
+  const state = await savedGame(page)
+  await page.getByRole('button', { name: '答案 ' + state.problem!.answer }).click()
+  await expect(page.locator('[data-kind="help"]')).toBeVisible()
+  await page.getByTestId('continue').click()
+  await expect(page.locator('[data-kind="purchase"]')).toBeVisible()
+}
+
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([])
 })
@@ -87,7 +96,7 @@ test('solo lap buys shops, collects rent, teaches arithmetic, awards stars and s
   await start(page, 'easy', 'rabbit')
   const next = page.getByTestId('continue')
   await rollTo(page, 1, 'TILE_EVENT')
-  await page.getByTestId('buy').dblclick()
+  await answerShop(page)
   await expect(page.locator('[data-kind="purchase"]')).toContainText('5 − 2 = 3')
   expect((await savedGame(page)).owners).toEqual({ 1: 0 })
   await next.click()
@@ -96,14 +105,15 @@ test('solo lap buys shops, collects rent, teaches arithmetic, awards stars and s
   expect((await savedGame(page)).players.map(player => player.coins)).toEqual([4, 4])
 
   await rollTo(page, 2, 'MATH_CHALLENGE')
-  await retryProblem(page, '1 + 2 = ?', 3)
+  const challenge = await savedGame(page)
+  await retryProblem(page, challenge.problem!.equation, challenge.problem!.answer)
   await next.click()
   for (const position of [3, 6, 9]) {
     await rollTo(page, position, 'REWARD')
     await next.click()
   }
   await rollTo(page, 10, 'TILE_EVENT')
-  await page.getByTestId('buy').click()
+  await answerShop(page)
   await next.click()
   await rollTo(page, 11, 'MATH_CHALLENGE')
   await retryProblem(page, '2 − 1 = ?', 1)
@@ -199,7 +209,7 @@ test('family mode waits for both players to roll and keeps their wallets separat
   await page.clock.runFor(10_000)
   expect(await savedGame(page)).toMatchObject({ active: 1, phase: 'READY', turn: 2 })
   await rollTo(page, 4, 'TILE_EVENT', 1)
-  await page.getByTestId('buy').click()
+  await answerShop(page)
   await page.getByTestId('continue').click()
   const game = await savedGame(page)
   expect(game).toMatchObject({ active: 0, phase: 'READY', turn: 3, owners: { 4: 1 } })

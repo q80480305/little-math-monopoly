@@ -86,8 +86,7 @@ function validPhase(game: GameState): boolean {
     case 'MATH_CHALLENGE':
       if (isAI(game) || !problem || steps === 0) return false
       if (steps < roll) return needsParkChallenge(game, player.solved)
-      return tile.kind === 'math' || tile.kind === 'park' || tile.kind === 'lucky' || tile.kind === 'rest'
-        || (openShop && player.coins < tile.price)
+      return tile.kind === 'math' || tile.kind === 'park' || tile.kind === 'lucky' || tile.kind === 'rest' || openShop
     case 'REWARD': return validReward(game)
     case 'GAME_OVER': return !game.paused && roll === 0 && reachedGoal(game)
     default: return false
@@ -106,7 +105,13 @@ export function isGameState(value: unknown): value is GameState {
     || !integer(value.attempts) || !Array.isArray(recentKeys) || recentKeys.length > HISTORY_LIMIT
     || !recentKeys.every(key => typeof key === 'string')) return false
   if (problem !== null) {
-    if (!isMathProblem(problem) || problem.difficulty !== config.difficulty || problem.key !== recentKeys.at(-1)) return false
+    const player = players[value.active]
+    const tile = BOARD[player.position]
+    const pendingShopHelp = (value.phase === 'MATH_CHALLENGE'
+      || (value.phase === 'REWARD' && record(value.reward) && value.reward.kind === 'help'))
+      && tile.kind === 'shop' && (value.owners as Record<string, unknown>)[tile.index] === undefined
+    if (!isMathProblem(problem) || problem.difficulty !== config.difficulty
+      || (!pendingShopHelp && problem.key !== recentKeys.at(-1))) return false
   } else if (value.attempts !== 0) return false
   return validPhase(value as unknown as GameState)
 }

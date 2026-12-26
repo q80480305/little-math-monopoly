@@ -69,7 +69,7 @@ export interface GameState {
 
 export type GameCommand =
   | { type: 'ROLL' | 'ADVANCE' | 'PAUSE' | 'RESUME' | 'RESTART' }
-  | { type: 'BUY' | 'SKIP' | 'HELP' | 'CONTINUE' }
+  | { type: 'SKIP' | 'HELP' | 'CONTINUE' }
   | { type: 'ANSWER'; answer: number }
 
 /** Bind at render time. Stale timers or repeated gestures cannot mutate a later phase. */

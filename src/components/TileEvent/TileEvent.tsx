@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Check, ChevronRight, Eye, HandHeart, ShoppingBasket, Sparkle, Volume2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Eye, HandHeart, Sparkle, Volume2 } from 'lucide-react'
 import { characterArt, characterNames, itemArt, shopArt } from '../../game/assets/assetManifest'
 import { BOARD, isAI, type BalanceChange, type GameAction, type GameState, type Reward } from '../../game/engine'
 import type { MathProblem } from '../../game/math'
@@ -32,10 +32,7 @@ export function getEventSpeech(game: GameState): string {
   const player = game.players[game.active]
   const tile = BOARD[player.position]
   if (game.phase === 'TILE_EVENT' && tile.kind === 'shop') {
-    const price = `哇，买下${tile.name}要${tile.price}枚金币。你有${player.coins}枚，`
-    return price + (player.coins >= tile.price
-      ? '想当小老板吗？'
-      : `还差${tile.price - player.coins}枚。帮忙答题，就能赚金币哦！`)
+    return `答对一道数学题，就能赚金币开下${tile.name}啦！`
   }
 
   if (!game.reward) return ''
@@ -180,7 +177,6 @@ export function TileEvent({ game, voiceAvailable, onAction, onReplay }: TileEven
   if (!scene) return null
   const ai = isAI(game)
   const name = characterNames[player.character]
-  const canBuy = shop && player.coins >= shop.price
   const replayLabel = voiceAvailable ? '再听一次' : '再看一次'
 
   function replay() {
@@ -211,16 +207,16 @@ export function TileEvent({ game, voiceAvailable, onAction, onReplay }: TileEven
         {shop && (
           <div className="tile-wallet">
             <Coins before={player.coins} after={player.coins} />
-            <p className="tile-note">你有 <strong>{player.coins}</strong> 枚{!canBuy && <>，还差 <strong>{shop.price - player.coins}</strong> 枚</>}</p>
+            <p className="tile-note">答对数学题，才能用金币开下这间小店</p>
           </div>
         )}
         {reward && <Wallet game={game} reward={reward} />}
       </div>
       {!ai && (shop ? (
         <footer className="tile-choices">
-          <button type="button" className="game-btn green" data-testid={canBuy ? 'buy' : 'help'}
-            onClick={() => onAction({ type: canBuy ? 'BUY' : 'HELP', revision })}>
-            {canBuy ? <><ShoppingBasket aria-hidden="true" />我要购买</> : <><HandHeart aria-hidden="true" />帮忙赚币</>}
+          <button type="button" className="game-btn green" data-testid="help"
+            onClick={() => onAction({ type: 'HELP', revision })}>
+            <HandHeart aria-hidden="true" />答题开店
           </button>
           <button type="button" className="game-btn cream" data-testid="skip"
             onClick={() => onAction({ type: 'SKIP', revision })}>暂时不买</button>
@@ -228,7 +224,7 @@ export function TileEvent({ game, voiceAvailable, onAction, onReplay }: TileEven
       ) : (
         <button type="button" className="game-btn tile-continue" data-testid="continue"
           onClick={() => onAction({ type: 'CONTINUE', revision })}>
-          {reward?.kind === 'help' ? '回商店' : '继续'}<ChevronRight aria-hidden="true" />
+          继续<ChevronRight aria-hidden="true" />
         </button>
       ))}
     </section>

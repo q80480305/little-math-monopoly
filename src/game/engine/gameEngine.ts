@@ -98,10 +98,16 @@ function reward(game: GameState, kind: RewardKind, coins: number, stars = 0) {
   game.phase = 'REWARD'
 }
 
-function challenge(game: GameState) {
+function challenge(game: GameState, preserveSeed = false) {
+  const seed = game.seed
+  const recentKeys = game.recentKeys
   const problem = generateProblem(game.config.difficulty, game.recentKeys, () => random(game))
+  if (preserveSeed) {
+    game.seed = seed
+    game.recentKeys = recentKeys
+  }
   game.problem = problem
-  game.recentKeys = [...game.recentKeys, problem.key].slice(-HISTORY_LIMIT)
+  if (!preserveSeed) game.recentKeys = [...game.recentKeys, problem.key].slice(-HISTORY_LIMIT)
   game.phase = 'MATH_CHALLENGE'
 }
 
@@ -109,7 +115,7 @@ function rewardCorrectAnswer(game: GameState) {
   const player = game.players[game.active]
   player.solved++
   const tile = BOARD[player.position]
-  if (tile.kind === 'shop') reward(game, 'help', 3)
+  if (tile.kind === 'shop') reward(game, 'help', player.coins >= tile.price ? 0 : 3)
   else if (tile.kind === 'lucky') reward(game, 'lucky', random(game) < 0.5 ? 1 : 2)
   else if (tile.kind === 'rest') reward(game, 'rest', 1)
   else reward(game, 'math', 2)
@@ -172,7 +178,13 @@ function continueReward(game: GameState) {
   game.problem = null
   game.attempts = 0
   if (kind === 'help') {
-    game.phase = 'TILE_EVENT'
+    const tile = BOARD[game.players[game.active].position]
+    if (tile.kind === 'shop' && game.owners[tile.index] === undefined && game.players[game.active].coins >= tile.price) {
+      game.problem = null
+      purchase(game, tile)
+    } else {
+      finishTurn(game)
+    }
     return
   }
   // Move off the start or park on the first remaining hop. A restored game
@@ -187,8 +199,7 @@ function chooseShopAction(game: GameState, action: GameAction): boolean {
   if (shop.kind !== 'shop' || game.owners[shop.index] !== undefined) return false
 
   if (action.type === 'SKIP') finishTurn(game)
-  else if (action.type === 'BUY' && player.coins >= shop.price) purchase(game, shop)
-  else if (action.type === 'HELP' && player.coins < shop.price) challenge(game)
+  else if (action.type === 'HELP') challenge(game, true)
   else return false
   return true
 }
