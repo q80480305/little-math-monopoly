@@ -234,7 +234,7 @@
   --shade: #2897ed;
   --rim: #196cbc;
   grid-template-columns: 100%;
-  grid-template-rows: 1fr 46%;
+  grid-template-rows: 1fr;
   height: clamp(118px, 18vh, 154px);
   padding: 4px;
   border-radius: 24px;
@@ -250,19 +250,6 @@
   color: white;
   text-shadow: 0 4px 0 var(--rim);
   -webkit-text-stroke: .045em white;
-}
-
-.math-answer .math-pictures {
-  place-self: stretch;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  grid-template-columns: repeat(var(--math-columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--math-rows), minmax(0, 1fr));
-  padding: 4px;
-  gap: 1px;
-  background: #fffdf3;
-  border-radius: 10px 10px 17px 17px;
 }
 
 @keyframes math-pop {

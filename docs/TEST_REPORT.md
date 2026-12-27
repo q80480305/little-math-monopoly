@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 干净安装 | 分别执行 `npm ci` 和 `npm install` | 均通过 |
 | 类型检查与生产构建 | `npm run typecheck`、`npm run build` | 均通过 |
-| Vitest 单元测试 | `npm test` | 82/82 通过 |
+| Vitest 单元测试 | `npm test` | 83/83 通过 |
 | Playwright 端到端测试 | `npm run test:e2e -- --workers=3` | 54/54 通过 |
 
 Playwright 在桌面 Chromium、模拟 Pixel 7 的 Chromium 和模拟 iPhone 13 的 WebKit 上各运行 18 项，含 5 项对局、5 项设置与语音、8 项布局。[浏览器配置](../playwright.config.ts)

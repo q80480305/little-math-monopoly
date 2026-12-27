@@ -177,7 +177,6 @@ export function MathChallenge({ problem, attempts, voiceAvailable, onAnswer, onH
           <button key={option} type="button" className="math-answer" data-answer={option}
             aria-label={'答案 ' + option} onClick={() => onAnswer(option)}>
             <b>{option}</b>
-            <Pictures src={itemArt[problem.item]} count={option} />
           </button>
         ))}
       </div>

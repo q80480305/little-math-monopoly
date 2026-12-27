@@ -5,6 +5,22 @@ import { generateProblem } from '../../src/game/math'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
+it('shows arithmetic answer choices as numbers without picture clues', () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) })
+  const problem = generateProblem('easy', [], () => 0.5)
+  const html = renderToStaticMarkup(
+    <MathChallenge problem={problem} attempts={0} voiceAvailable onAnswer={vi.fn()} onHint={vi.fn()} onReplay={vi.fn()} />,
+  )
+  const optionMarkup = html.split('class="math-options"')[1].split('</div>')[0]
+  const options = optionMarkup.split('</button>').filter(option => option.includes('class="math-answer"'))
+  expect(options).toHaveLength(3)
+  for (const [index, option] of options.entries()) {
+    expect(option).toContain('<b>' + problem.options[index] + '</b>')
+    expect(option).not.toContain('math-pictures')
+    expect(option).not.toContain('<img')
+  }
+})
+
 it.each([
   { kind: 'compare', difficulty: 'normal', previous: 'normal:count:1', attempts: 0 },
   { kind: 'split', difficulty: 'advanced', previous: 'advanced:chain:1:1:-1', attempts: 1 },
